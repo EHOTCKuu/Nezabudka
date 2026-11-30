@@ -37,9 +37,6 @@ export const MovieStatusButton = ({ status, onPress, isDark, isLocked = false }:
         { backgroundColor: activeColor + 'CC' },
         isLocked && { backgroundColor: '#7f8c8dCC', opacity: 0.7 }
       ]}>
-        {isLocked && (
-          <Ionicons name="lock-closed" size={20} color={isDark ? '#fff' : '#000'} style={{ marginBottom: 6 }} />
-        )}
         <Text
           numberOfLines={1}
           style={[styles.statusText, { color: isDark ? '#fff' : '#000' }]}
