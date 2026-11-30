@@ -6,7 +6,7 @@ export const Colors = {
     subText: '#8E8E93',
     border: '#E5E5EA',
     tabBar: 'rgba(255, 255, 255, 0.9)',
-    accent: '#007AFF', // 👈 Добавили синий для светлой темы
+    accent: '#007AFF',
   },
   dark: {
     background: '#000000',
@@ -15,6 +15,6 @@ export const Colors = {
     subText: 'rgba(255,255,255,0.5)',
     border: '#333333',
     tabBar: 'rgba(10, 10, 10, 0.9)',
-    accent: '#0aff74', // 👈 Добавили зеленый для темной темы
+    accent: '#0aff74',
   }
 };

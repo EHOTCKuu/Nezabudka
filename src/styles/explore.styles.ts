@@ -1,14 +1,12 @@
-import { StyleSheet, Platform } from 'react-native';
-
+import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
-  // 📱 РАЗДЕЛ 1: ОСНОВНОЙ КОНТЕЙНЕР ЭКРАНА
   container: {
     flex: 1,
-    backgroundColor: '#000', // Тёмный фон по умолчанию
+    backgroundColor: '#000',
   },
   scrollContent: {
     padding: 20,
-    paddingBottom: 120, // Большой отступ внизу, чтобы контент не перекрывался таб-баром
+    paddingBottom: 120,
   },
   pageTitle: {
     fontSize: 28,
@@ -17,8 +15,6 @@ export const styles = StyleSheet.create({
     marginBottom: 25,
     marginTop: 10,
   },
-
-  // 📊 РАЗДЕЛ 2: ГЛАВНАЯ КАРТОЧКА ПРОГРЕССА (ВЕРХНЯЯ)
   mainCard: {
     backgroundColor: 'rgba(255,255,255,0.05)',
     borderRadius: 20,
@@ -31,7 +27,7 @@ export const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.5)',
     fontSize: 14,
     marginBottom: 10,
-    textTransform: 'uppercase', // Автоматический перевод в верхний регистр
+    textTransform: 'uppercase',
     letterSpacing: 1,
   },
   progressValue: {
@@ -44,29 +40,27 @@ export const styles = StyleSheet.create({
     height: 8,
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderRadius: 4,
-    overflow: 'hidden', // Чтобы заполнение не вылезало за скругленные углы
+    overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#007AFF', // Синий индикатор (можно перебивать инлайново под тему)
+    backgroundColor: '#007AFF',
     borderRadius: 4,
   },
-
-  // 🔲 РАЗДЕЛ 3: СЕТКА МАЛЕНЬКИХ КАРТОЧЕК СТАТИСТИКИ
   statsGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap', // Разрешает перенос карточек на новую строку
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
   statBox: {
-    width: '48%', // Две колонки с небольшим зазором
+    width: '48%',
     backgroundColor: 'rgba(255,255,255,0.05)',
     borderRadius: 18,
     padding: 18,
     marginBottom: 15,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
-    alignItems: 'center', // Центрирование цифр и текста
+    alignItems: 'center',
   },
   statNum: {
     fontSize: 24,
@@ -79,8 +73,6 @@ export const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.4)',
     fontWeight: '600',
   },
-
-  // 🏆 РАЗДЕЛ 4: БЛОК ТЕКУЩЕГО РАНГА КИНОМАНА
   rankCard: {
     backgroundColor: 'rgba(0, 122, 255, 0.1)',
     borderRadius: 18,
@@ -106,8 +98,6 @@ export const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
-
-  // 📥 РАЗДЕЛ 5: КНОПКА ЭКСПОРТА В .TXT
   exportBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -125,15 +115,13 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     letterSpacing: 0.5,
   },
-
-  // 🗑️ РАЗДЕЛ 6: КНОПКА СБРОСА БАЗЫ ДАННЫХ
   resetBtn: {
     marginTop: 40,
     alignItems: 'center',
     padding: 15,
   },
   resetBtnText: {
-    color: '#ff4757', // Фирменный красный цвет ошибки
+    color: '#ff4757',
     fontSize: 14,
     fontWeight: '600',
     opacity: 0.8,

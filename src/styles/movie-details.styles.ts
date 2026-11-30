@@ -1,10 +1,9 @@
 import { StyleSheet, Platform } from 'react-native';
-
 export const s = StyleSheet.create({
-  header: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    justifyContent: 'space-between', 
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
     height: 60,
   },
@@ -16,15 +15,15 @@ export const s = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  headerTitle: { 
-    fontSize: 16, 
-    fontWeight: '600', 
+  headerTitle: {
+    fontSize: 16,
+    fontWeight: '600',
     color: '#FFF',
     flex: 1,
     textAlign: 'center',
   },
-  content: { 
-    padding: 20, 
+  content: {
+    padding: 20,
     alignItems: 'center',
     paddingBottom: 40,
   },
@@ -36,13 +35,13 @@ export const s = StyleSheet.create({
     elevation: 20,
     marginBottom: 30,
   },
-  bigPoster: { 
-    width: 220, 
-    height: 330, 
-    borderRadius: 16, 
-    backgroundColor: '#333' 
+  bigPoster: {
+    width: 220,
+    height: 330,
+    borderRadius: 16,
+    backgroundColor: '#333'
   },
-  infoSection: { 
+  infoSection: {
     width: '100%',
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderRadius: 20,
@@ -50,42 +49,42 @@ export const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
   },
-  title: { 
-    fontSize: 26, 
-    fontWeight: 'bold', 
-    color: '#FFF', 
+  title: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#FFF',
     marginBottom: 8,
     textAlign: 'center'
   },
-  year: { 
-    fontSize: 16, 
-    color: 'rgba(255,255,255,0.6)', 
+  year: {
+    fontSize: 16,
+    color: 'rgba(255,255,255,0.6)',
     textAlign: 'center'
   },
-  seriesBox: { 
-    backgroundColor: 'rgba(0,122,255,0.15)', 
-    padding: 15, 
-    borderRadius: 14, 
+  seriesBox: {
+    backgroundColor: 'rgba(0,122,255,0.15)',
+    padding: 15,
+    borderRadius: 14,
     marginBottom: 20,
     borderWidth: 1,
     borderColor: 'rgba(0,122,255,0.3)',
   },
-  seriesText: { 
-    fontSize: 13, 
+  seriesText: {
+    fontSize: 13,
     color: '#007AFF',
     fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
   seriesValue: { color: '#FFF', fontSize: 18, fontWeight: 'bold', marginTop: 4 },
-  statusRow: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10 
+    marginBottom: 10
   },
-  statusText: { 
-    marginLeft: 10, 
+  statusText: {
+    marginLeft: 10,
     fontWeight: '700',
     fontSize: 16,
   },
@@ -94,11 +93,11 @@ export const s = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.1)',
     marginVertical: 20,
   },
-  date: { 
-    fontSize: 12, 
-    color: 'rgba(255,255,255,0.4)', 
+  date: {
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.4)',
     textAlign: 'center',
-    fontStyle: 'italic' 
+    fontStyle: 'italic'
   },
   ratingContainer: {
     flexDirection: 'row',
@@ -135,7 +134,7 @@ export const s = StyleSheet.create({
   descriptionText: {
     color: 'rgba(255, 255, 255, 0.8)',
     fontSize: 15,
-    lineHeight: 22, // Увеличиваем межстрочный интервал для чтения
+    lineHeight: 22,
     textAlign: 'justify',
   },
   rowStats: {
@@ -149,15 +148,12 @@ export const s = StyleSheet.create({
   statItem: { alignItems: 'center' },
   statLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 12, marginBottom: 4 },
   statValue: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
-  
   subInfo: {
     color: 'rgba(255,255,255,0.7)',
     textAlign: 'center',
     fontSize: 14,
     marginBottom: 10,
-  },  
-
-  // Добавь эти стили в объект s:
+  },
   interactiveRow: {
     width: '100%',
     marginVertical: 15,
@@ -188,15 +184,12 @@ export const s = StyleSheet.create({
     marginBottom: 20,
   },
   seriesLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 13, textTransform: 'uppercase' },
-  
-  
-  // Прокидываем цвета из главной
   watchedGlass: { backgroundColor: 'rgba(46, 204, 113, 0.1)', borderColor: 'rgba(46, 204, 113, 0.3)' },
   watchingGlass: { backgroundColor: 'rgba(243, 156, 18, 0.1)', borderColor: 'rgba(243, 156, 18, 0.3)' },
   unwatchedGlass: { backgroundColor: 'rgba(255, 255, 255, 0.05)', borderColor: 'rgba(255, 255, 255, 0.1)' },
   bottomActions: {
     padding: 20,
-    paddingBottom: Platform.OS === 'ios' ? 10 : 20, // Учитываем отступ на iPhone
+    paddingBottom: Platform.OS === 'ios' ? 10 : 20,
     backgroundColor: 'rgba(0,0,0,0.8)',
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,255,255,0.1)',
@@ -256,7 +249,7 @@ export const s = StyleSheet.create({
     width: '100%',
   },
   linkActionBtn: {
-    flex: 1, // Кнопки будут одинаковой ширины
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -275,7 +268,7 @@ export const s = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: 'rgba(150,150,150,0.1)',
     borderRadius: 12,
-    width: '65%', // заменяет modalInputFull
+    width: '65%',
     height: 48,
     paddingHorizontal: 4,
   },
@@ -292,7 +285,6 @@ export const s = StyleSheet.create({
     fontWeight: 'bold',
     height: '100%',
   },
-
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.7)',
@@ -314,33 +306,33 @@ export const s = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 20,
   },
-  modalInputFull: { 
-    backgroundColor: '#2c2c2e', 
-    borderRadius: 10, 
-    padding: 12, 
-    fontSize: 16, 
-    width: '65%', 
-    borderWidth: 1, 
-    borderColor: '#333', 
-    color: '#fff' 
+  modalInputFull: {
+    backgroundColor: '#2c2c2e',
+    borderRadius: 10,
+    padding: 12,
+    fontSize: 16,
+    width: '65%',
+    borderWidth: 1,
+    borderColor: '#333',
+    color: '#fff'
   },
-  modalInputGroup: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    justifyContent: 'space-between', 
-    marginBottom: 15, 
-    width: '100%' 
+  modalInputGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 15,
+    width: '100%'
   },
-  modalButtons: { 
-    flexDirection: 'row', 
-    justifyContent: 'flex-end', 
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
     gap: 10,
     marginTop: 10
   },
-  modalBtn: { 
-    paddingVertical: 10, 
-    paddingHorizontal: 20, 
-    borderRadius: 10, 
-    backgroundColor: '#3a3a3c' 
+  modalBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    backgroundColor: '#3a3a3c'
   },
 });

@@ -1,10 +1,8 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
 export type MovieStatus = 'unwatched' | 'watching' | 'watched';
 export type ThemeMode = 'light' | 'dark' | 'system';
-
 export interface Movie {
   id: string;
   title: string;
@@ -22,23 +20,23 @@ export interface Movie {
   genres?: string[];
   duration?: number;
   watchUrl?: string;
-  userRating?: number; 
-  userNotes?: string;  
+  userRating?: number;
+  userNotes?: string;
+  isLocked?: boolean;
 }
-
 interface MovieState {
   movies: Movie[];
   apiLimits: {
     remaining: number;
     lastResetDate: string;
   };
-  theme: ThemeMode; 
+  theme: ThemeMode;
   addMovie: (movie: Movie) => void;
   removeMovie: (id: string) => void;
   updateStatus: (id: string, status: MovieStatus) => void;
   updateProgress: (id: string, s: number, e: number) => void;
   incrementEpisode: (id: string) => void;
-  useToken: () => void;
+  consumeToken: () => void;
   resetTokens: () => void;
   setTheme: (theme: ThemeMode) => void;
   updateWatchUrl: (id: string, url: string) => void;
@@ -49,19 +47,19 @@ interface MovieState {
     unwatched: string;
   };
   setStatusColor: (status: MovieStatus, color: string) => void;
-  resetStatusColors: () => void; 
-  
-  // 🎯 Добавлено для вибрации:
+  resetStatusColors: () => void;
+  toggleLock: (id: string) => void;
   isVibrationEnabled: boolean;
   toggleVibration: () => void;
 }
-
 const DEFAULT_STATUS_COLORS = {
   watched: '#2ecc71',
   watching: '#f39c12',
   unwatched: '#95a5a6',
 };
-
+const isMovieLocked = (movie: Movie) => movie.isLocked === true;
+const updateUnlockedMovie = (movies: Movie[], id: string, patch: Partial<Movie>) =>
+  movies.map(m => (m.id === id && !isMovieLocked(m) ? { ...m, ...patch } : m));
 export const useMovieStore = create<MovieState>()(
   persist(
     (set) => ({
@@ -76,46 +74,56 @@ export const useMovieStore = create<MovieState>()(
         movies: [movie, ...state.movies]
       })),
       removeMovie: (id) => set((state) => ({
-        movies: state.movies.filter(m => m.id !== id)
+        movies: state.movies.filter(m => m.id !== id || isMovieLocked(m))
       })),
       updateStatus: (id, status) => set((state) => ({
-        movies: state.movies.map(m => m.id === id ? { ...m, status } : m)
+        movies: updateUnlockedMovie(state.movies, id, { status })
       })),
       updateProgress: (id, s, e) => set((state) => ({
-        movies: state.movies.map(m => m.id === id ? { ...m, season: s, episode: e } : m)
+        movies: updateUnlockedMovie(state.movies, id, { season: s, episode: e })
       })),
       incrementEpisode: (id) => set((state) => ({
-        movies: state.movies.map(m => m.id === id ? { ...m, episode: (m.episode || 0) + 1 } : m)
+        movies: state.movies.map(m => (
+          m.id === id && !isMovieLocked(m) ? { ...m, episode: (m.episode || 0) + 1 } : m
+        ))
       })),
-      useToken: () => set((state) => ({
+      consumeToken: () => set((state) => ({
         apiLimits: { ...state.apiLimits, remaining: Math.max(0, state.apiLimits.remaining - 1) }
       })),
       resetTokens: () => set({
         apiLimits: { remaining: 200, lastResetDate: new Date().toISOString() }
       }),
       updateWatchUrl: (id, url) => set((state) => ({
-        movies: state.movies.map(m => m.id === id ? { ...m, watchUrl: url } : m)
+        movies: updateUnlockedMovie(state.movies, id, { watchUrl: url })
       })),
       updateUserReview: (movieId, rating, notes) => set((state) => ({
-        movies: state.movies.map(m => 
-          m.id === movieId ? { ...m, userRating: rating, userNotes: notes } : m
-        )
+        movies: updateUnlockedMovie(state.movies, movieId, { userRating: rating, userNotes: notes })
       })),
       statusColors: DEFAULT_STATUS_COLORS,
-
       setStatusColor: (status, color) => set((state) => ({
         statusColors: { ...state.statusColors, [status]: color }
       })),
       resetStatusColors: () => set({
         statusColors: DEFAULT_STATUS_COLORS
       }),
-
-      // 🎯 Реализация стейта вибрации (включена по умолчанию):
+      toggleLock: (id) => set((state) => ({
+        movies: state.movies.map(m => m.id === id ? { ...m, isLocked: !m.isLocked } : m)
+      })),
       isVibrationEnabled: true,
-      toggleVibration: () => set((state) => ({ 
-        isVibrationEnabled: !state.isVibrationEnabled 
+      toggleVibration: () => set((state) => ({
+        isVibrationEnabled: !state.isVibrationEnabled
       })),
     }),
     { name: 'movie-storage', storage: createJSONStorage(() => AsyncStorage) }
   )
 );
+useMovieStore.persist.onFinishHydration(() => {
+  const state = useMovieStore.getState();
+  const needsFix = state.movies.some(m => m.type === 'series' && (m.season === undefined || m.episode === undefined));
+  if (!needsFix) return;
+  useMovieStore.setState({
+    movies: state.movies.map(m => (
+      m.type === 'series' ? { ...m, season: m.season ?? 1, episode: m.episode ?? 1 } : m
+    )),
+  });
+});

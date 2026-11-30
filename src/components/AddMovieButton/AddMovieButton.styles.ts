@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-
 export const addBtnStyles = StyleSheet.create({
   button: {
     width: 100,

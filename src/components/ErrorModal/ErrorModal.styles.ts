@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-
 export const errorModalStyles = StyleSheet.create({
   overlay: {
     flex: 1,
@@ -19,7 +18,7 @@ export const errorModalStyles = StyleSheet.create({
     width: 70,
     height: 70,
     borderRadius: 35,
-    backgroundColor: 'rgba(231, 76, 60, 0.15)', // Мягкий красный фон
+    backgroundColor: 'rgba(231, 76, 60, 0.15)',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 15,
@@ -36,7 +35,7 @@ export const errorModalStyles = StyleSheet.create({
     lineHeight: 22,
   },
   btn: {
-    backgroundColor: '#e74c3c', // Красный цвет кнопки для акцента на ошибке
+    backgroundColor: '#e74c3c',
     paddingVertical: 12,
     paddingHorizontal: 30,
     borderRadius: 12,
@@ -44,7 +43,7 @@ export const errorModalStyles = StyleSheet.create({
     alignItems: 'center',
   },
   btnText: {
-    color: '#fff', // Белый текст поверх красной кнопки хорошо читается везде
+    color: '#fff',
     fontWeight: 'bold',
     fontSize: 14,
   },

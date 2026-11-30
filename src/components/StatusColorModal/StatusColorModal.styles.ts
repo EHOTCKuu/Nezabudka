@@ -1,5 +1,4 @@
 import { StyleSheet, Platform } from 'react-native';
-
 export const statusColorStyles = StyleSheet.create({
   overlay: {
     flex: 1,

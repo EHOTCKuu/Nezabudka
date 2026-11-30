@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-
 export const successModalStyles = StyleSheet.create({
   overlay: {
     flex: 1,

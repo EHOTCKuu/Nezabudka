@@ -1,13 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
-import { ThemeMode, useMovieStore } from '../../store'; 
-import { getThemeModalStyles } from './ThemeModal.styles'; 
-import { Colors } from '../../styles/colors'; 
+import { ThemeMode, useMovieStore } from '../../store';
+import { getThemeModalStyles } from './ThemeModal.styles';
+import { Colors } from '../../styles/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusColorModal } from '../StatusColorModal/StatusColorModal';
-import { VibrationToggle } from '../VibrationToggle/VibrationToggle'; 
+import { VibrationToggle } from '../VibrationToggle/VibrationToggle';
 import { useHaptics } from '../VibrationToggle/useHaptics';
-
 interface ThemeModalProps {
   isVisible: boolean;
   onClose: () => void;
@@ -18,7 +17,6 @@ interface ThemeModalProps {
   };
   isDark: boolean;
 }
-
 export const ThemeModal: React.FC<ThemeModalProps> = ({
   isVisible,
   onClose,
@@ -29,33 +27,22 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({
 }) => {
   const styles = useMemo(() => getThemeModalStyles(isDark), [isDark]);
   const [colorModalVisible, setColorModalVisible] = useState(false);
-  
-  // Состояние тумблера
   const { isVibrationEnabled, toggleVibration } = useMovieStore();
-
-  // Инициализация хука тактильной отдачи
   const { triggerLight, triggerSuccess } = useHaptics(isVibrationEnabled);
-
   const activeColor = isDark ? Colors.dark.accent : Colors.light.accent;
-
   const themeOptions: { key: ThemeMode; label: string }[] = [
     { key: 'light', label: 'Светлая' },
     { key: 'dark', label: 'Темная' },
     { key: 'system', label: 'Системная' },
   ];
-
-  // Обработчик смены темы с вибрацией
   const handleThemeChange = async (theme: ThemeMode) => {
     await triggerLight();
     onThemeChange(theme);
   };
-
-  // Обработчик закрытия с вибрацией успеха
   const handleClose = async () => {
     await triggerSuccess();
     onClose();
   };
-
   return (
     <Modal
       visible={isVisible}
@@ -69,22 +56,19 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({
           <Text style={[styles.modalTitle, { color: themeColors.text }]}>
             Тема приложения
           </Text>
-
           {themeOptions.map((option) => {
             const isActive = currentTheme === option.key;
-            
             return (
-              <TouchableOpacity 
-                key={option.key} 
-                style={styles.settingsOption} 
-                onPress={() => handleThemeChange(option.key)} // Изменено
+              <TouchableOpacity
+                key={option.key}
+                style={styles.settingsOption}
+                onPress={() => handleThemeChange(option.key)}
               >
                 <Text style={[styles.modalInputLabel, { color: themeColors.text }]}>
                   {option.label}
                 </Text>
-                
                 <View style={[
-                  styles.radioOuter, 
+                  styles.radioOuter,
                   isActive && { borderColor: activeColor }
                 ]}>
                   {isActive && <View style={[styles.radioInner, { backgroundColor: activeColor }]} />}
@@ -92,9 +76,8 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({
               </TouchableOpacity>
             );
           })}
-
-          <TouchableOpacity 
-            style={styles.settingsOption} 
+          <TouchableOpacity
+            style={styles.settingsOption}
             onPress={async () => {
               await triggerLight();
               setColorModalVisible(true);
@@ -105,27 +88,23 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({
             </Text>
             <Ionicons name="chevron-forward" size={20} color={themeColors.text} opacity={0.5} />
           </TouchableOpacity>
-
-          {/* Компонент переключателя вибрации */}
-          <VibrationToggle 
+          <VibrationToggle
             isEnabled={isVibrationEnabled}
             onToggle={toggleVibration}
             textColor={themeColors.text}
             activeColor={activeColor}
           />
-
-          <StatusColorModal 
+          <StatusColorModal
             visible={colorModalVisible}
             onClose={() => setColorModalVisible(false)}
             isDark={isDark}
-            themeColors={{ 
-              text: themeColors.text, 
-              accent: isDark ? Colors.dark.accent : Colors.light.accent 
+            themeColors={{
+              text: themeColors.text,
+              accent: isDark ? Colors.dark.accent : Colors.light.accent
             }}
           />
-
-          <TouchableOpacity 
-            onPress={handleClose} // Изменено
+          <TouchableOpacity
+            onPress={handleClose}
             style={[styles.modalBtn, { backgroundColor: activeColor }]}
           >
             <Text style={[styles.btnText, { color: isDark ? '#000' : '#fff' }]}>

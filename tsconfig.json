@@ -3,8 +3,11 @@
   "compilerOptions": {
     "strict": true,
     "module": "esnext",
-    "moduleResolution": "node",
-    "jsx": "react-native"
+    "moduleResolution": "bundler",
+    "jsx": "react-native",
+    "paths": {
+      "@/*": ["./*"]
+    }
   },
   "include": [
     "**/*.ts",

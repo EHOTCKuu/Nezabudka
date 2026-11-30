@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-
 export const getDropdownStyles = (isDark: boolean) => {
   return StyleSheet.create({
     triggerBtn: {
@@ -11,7 +10,7 @@ export const getDropdownStyles = (isDark: boolean) => {
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 12,
-      backgroundColor: isDark ? '#1c1c1e' : '#FFFFFF', 
+      backgroundColor: isDark ? '#1c1c1e' : '#FFFFFF',
       borderColor: isDark ? '#333' : '#E5E5EA',
     },
     triggerText: {

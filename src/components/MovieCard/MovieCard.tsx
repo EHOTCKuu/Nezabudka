@@ -1,104 +1,113 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
-import { Swipeable } from 'react-native-gesture-handler';
-import { Movie, MovieStatus, useMovieStore } from '../../store'; // 🎯 Импортируем useMovieStore
+import { useRef, useState } from 'react';
+import { View, Text, Pressable, Image, StyleSheet } from 'react-native';
+import { Movie, MovieStatus, useMovieStore } from '../../store';
 import { MovieStatusButton } from '../MovieStatusButton/MovieStatusButton';
 import { styles as globalStyles } from '../../styles/styles';
 import { SeriesProgress } from '../SeriesProgress/SeriesProgress';
-import * as Haptics from 'expo-haptics'; // 🎯 Импортируем haptics для вибрации
+import { HoldSwipeable, HoldSwipeableHandle } from '../HoldSwipeable/HoldSwipeable';
+import * as Haptics from '../../utils/haptics';
 
+const SWIPE_HINT = 'Удерживайте карточку для свайпа';
 interface MovieCardProps {
   item: Movie;
   isDark: boolean;
   themeColors: any;
   onPress: () => void;
   onDelete: (id: string) => void;
+  onToggleLock: (id: string) => void;
   onEditProgress: (item: Movie) => void;
   onIncrement: (id: string) => void;
   onStatusChange: (id: string, currentStatus: MovieStatus) => void;
 }
-
 export const MovieCard = ({
   item,
   isDark,
   themeColors,
   onPress,
   onDelete,
+  onToggleLock,
   onEditProgress,
   onIncrement,
   onStatusChange,
 }: MovieCardProps) => {
-  // 🎯 Извлекаем флаг активности вибрации из глобального Zustand-стора
   const isVibrationEnabled = useMovieStore((state) => state.isVibrationEnabled);
-
-  // 🎯 Обработчик удаления с сильной вибрацией
+  const swipeableRef = useRef<HoldSwipeableHandle | null>(null);
+  const [isHolding, setIsHolding] = useState(false);
+  const isLocked = item.isLocked === true;
   const handleDeletePress = async () => {
     if (isVibrationEnabled) {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy); // Мощный отклик при деструктивном действии
+      await Haptics.impact(Haptics.ImpactFeedbackStyle.Heavy);
     }
     onDelete(item.id);
   };
-
-  // 🎯 Обработчик тапа по карточке с легкой вибрацией
+  const handleLockPress = async () => {
+    if (isVibrationEnabled) {
+      await Haptics.impact(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    onToggleLock(item.id);
+    swipeableRef.current?.close();
+  };
   const handleCardPress = async () => {
     if (isVibrationEnabled) {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); // Аккуратный клик при открытии
+      await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
     }
     onPress();
   };
-  
-  const renderRightActions = () => (
-    <TouchableOpacity 
-      style={globalStyles.deleteAction} 
-      onPress={handleDeletePress} // 🎯 Заменили на обработчик с мощным вибро
-      activeOpacity={0.8}
+  const renderLockAction = () => (
+    <Pressable
+      style={[globalStyles.lockAction, isLocked && globalStyles.lockedAction, localStyles.actionFill]}
+      onPress={handleLockPress}
+    >
+      <Text style={globalStyles.lockActionText}>{isLocked ? 'Разблок.' : 'Заблок.'}</Text>
+    </Pressable>
+  );
+  const renderDeleteAction = () => (
+    <Pressable
+      style={[globalStyles.deleteAction, localStyles.actionFill]}
+      onPress={handleDeletePress}
     >
       <Text style={globalStyles.deleteActionText}>Удалить</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
-
   return (
-    <Swipeable renderRightActions={renderRightActions} friction={2} rightThreshold={40}>
-      <TouchableOpacity 
-        activeOpacity={0.95}
-        style={[globalStyles.movieItem, { 
+    <HoldSwipeable
+      ref={swipeableRef}
+      vibrateOnHold={isVibrationEnabled}
+      onHoldChange={setIsHolding}
+      onPress={handleCardPress}
+      renderLeftActions={renderDeleteAction}
+      renderRightActions={renderLockAction}
+    >
+      <View
+        style={[globalStyles.movieItem, localStyles.card, {
           borderWidth: 1,
           borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.1)',
           backgroundColor: isDark ? '#1a1a1a' : '#fff',
           overflow: 'hidden'
-        }]} 
-        onPress={handleCardPress} // 🎯 Заменили на обработчик с легким вибро
+        }]}
       >
-        {/* ФОН КАРТОЧКИ */}
         {item.poster ? (
-          <Image source={{ uri: item.poster }} style={StyleSheet.absoluteFillObject} blurRadius={15} />
+          <Image source={{ uri: item.poster }} style={StyleSheet.absoluteFill} blurRadius={15} />
         ) : (
           <View style={item.type === 'series' ? globalStyles.gradientSeries : globalStyles.gradientMovie} />
         )}
-
-        {/* КОНТЕНТ */}
-        <View style={[globalStyles.cardContent, { 
+        <View style={[globalStyles.cardContent, {
           backgroundColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.75)',
-          paddingRight: 0,   
-          paddingTop: 0,     
-          paddingBottom: 0,  
+          paddingRight: 0,
+          paddingTop: 0,
+          paddingBottom: 0,
           flexDirection: 'row',
-          alignItems: 'stretch' 
+          alignItems: 'stretch'
         }]}>
-          
-          {/* ИНФОРМАЦИЯ (ПОСТЕР + ТЕКСТ) */}
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', padding: 12 }}>
             <Image source={{ uri: item.poster }} style={globalStyles.miniPoster} />
-            
             <View style={[globalStyles.movieInfo, { marginLeft: 12 }]}>
               <Text style={[globalStyles.movieTitle, { color: themeColors.text }]} numberOfLines={2}>
                 {item.title}
               </Text>
-              
               <Text style={[globalStyles.movieYearText, { color: isDark ? '#aaa' : '#666' }]}>
                 {item.year} год
               </Text>
-
               {item.type === 'series' && (
                   <SeriesProgress
                     item={item}
@@ -107,21 +116,44 @@ export const MovieCard = ({
                     onIncrement={onIncrement}
                   />
                 )}
-
               <Text style={[globalStyles.dateText, { color: isDark ? '#aaa' : '#999', marginTop: 8 }]}>
                 {`Добавлено: ${new Date(item.createdAt).toLocaleDateString('ru-RU')}`}
               </Text>
             </View>
           </View>
-
-          {/* КНОПКА СТАТУСА (ВЕРТИКАЛЬНАЯ) */}
           <MovieStatusButton
             status={item.status}
             isDark={isDark}
             onPress={() => onStatusChange(item.id, item.status)}
           />
         </View>
-      </TouchableOpacity>
-    </Swipeable>
+        {isHolding && (
+          <View style={localStyles.holdHint} pointerEvents="none">
+            <Text style={[localStyles.holdHintText, { color: isDark ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.55)' }]}>{SWIPE_HINT}</Text>
+          </View>
+        )}
+      </View>
+    </HoldSwipeable>
   );
 };
+const localStyles = StyleSheet.create({
+  card: {
+    marginHorizontal: 0,
+    marginVertical: 0,
+  },
+  actionFill: {
+    width: 90,
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  holdHint: {
+    position: 'absolute',
+    bottom: 6,
+    right: 12,
+  },
+  holdHintText: {
+    fontSize: 10,
+    fontWeight: '600',
+  },
+});

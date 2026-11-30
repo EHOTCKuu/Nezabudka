@@ -1,10 +1,8 @@
-import { StyleSheet, Platform } from 'react-native';
-
+import { StyleSheet } from 'react-native';
 export const getModalStyles = (isDark: boolean) => {
   return StyleSheet.create({
-    // Стили оверлея и самой карточки модалки
     modalOverlay: {
-      position: 'absolute', // Вырываем из обычного потока
+      position: 'absolute',
       top: 0,
       left: 0,
       right: 0,
@@ -12,11 +10,11 @@ export const getModalStyles = (isDark: boolean) => {
       backgroundColor: 'rgba(0, 0, 0, 0.7)',
       justifyContent: 'center',
       alignItems: 'center',
-      zIndex: 1000, // Чтобы точно быть выше всех
+      zIndex: 1000,
     },
     modalContent: {
       width: '85%',
-      borderRadius: 20, // Под стиль infoSection
+      borderRadius: 20,
       padding: 20,
       backgroundColor: isDark ? '#1c1c1e' : '#fff',
       borderWidth: 1,
@@ -42,17 +40,15 @@ export const getModalStyles = (isDark: boolean) => {
     modalInputLabel: {
       fontSize: 15,
       fontWeight: '600',
-      color: isDark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.7)', // Под стиль label
+      color: isDark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.7)',
     },
-
-    // Ваши оригинальные стили степпера
     stepperContainer: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       backgroundColor: 'rgba(150,150,150,0.1)',
       borderRadius: 12,
-      width: '65%', 
+      width: '65%',
       height: 48,
       paddingHorizontal: 4,
     },
@@ -69,8 +65,6 @@ export const getModalStyles = (isDark: boolean) => {
       fontWeight: 'bold',
       height: '100%',
     },
-
-    // Стили кнопок
     modalButtons: {
       flexDirection: 'row',
       justifyContent: 'space-between',
@@ -92,8 +86,6 @@ export const getModalStyles = (isDark: boolean) => {
       fontWeight: 'bold',
       fontSize: 14,
     },
-    
-    // Ваша кнопка OK по стилю addButton
     saveButton: {
       flex: 1,
       backgroundColor: '#007AFF',

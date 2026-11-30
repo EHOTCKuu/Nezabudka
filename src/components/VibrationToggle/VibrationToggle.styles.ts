@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-
 export const getVibrationToggleStyles = () => {
   return StyleSheet.create({
     container: {

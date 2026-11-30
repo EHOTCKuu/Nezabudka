@@ -1,16 +1,15 @@
 import { StyleSheet } from 'react-native';
-
 export const getCounterStyles = (isDark: boolean) => {
   return StyleSheet.create({
     container: {
       alignSelf: 'center',
-      width: '92%', // 🎯 Шире
+      width: '92%',
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-around', // Распределяем элементы равномерно
-      paddingVertical: 14, // 🎯 Выше
+      justifyContent: 'space-around',
+      paddingVertical: 14,
       paddingHorizontal: 20,
-      borderRadius: 25, // Закругление больше для "жирности"
+      borderRadius: 25,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#fff',
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : '#e5e5ea',
@@ -22,22 +21,22 @@ export const getCounterStyles = (isDark: boolean) => {
       marginVertical: 15,
     },
     indicatorItem: {
-      flexDirection: 'column', // Элементы друг под другом для солидности
+      flexDirection: 'column',
       alignItems: 'center',
       gap: 6,
     },
     circle: {
-      width: 18, // 🎯 Крупнее кружки
+      width: 18,
       height: 18,
       borderRadius: 9,
     },
     number: {
-      fontSize: 16, // 🎯 Крупнее шрифт
+      fontSize: 16,
       fontWeight: '800',
     },
     separator: {
       width: 1,
-      height: 25, // Выше разделитель
+      height: 25,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.15)' : '#e5e5ea',
     }
   });

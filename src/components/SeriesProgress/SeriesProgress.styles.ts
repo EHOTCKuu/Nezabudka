@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-
 export const seriesStyles = StyleSheet.create({
   container: {
     flexDirection: 'row',

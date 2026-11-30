@@ -1,5 +1,4 @@
 import { StyleSheet, Platform, StatusBar } from 'react-native';
-
 export const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
   headerWrapper: { backgroundColor: '#000', paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 10 : 10, borderBottomWidth: 1, borderBottomColor: '#1c1c1e', paddingBottom: 12 },
@@ -53,12 +52,10 @@ export const s = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 15,
     height: 54,
-    // Тень для iOS
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 5,
-    // Тень для Android
     elevation: 2,
   },
   inputInline: {
@@ -76,7 +73,6 @@ export const s = StyleSheet.create({
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    // Тень в стиле FAB
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
@@ -90,23 +86,21 @@ export const s = StyleSheet.create({
   backIconBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18, // Идеальный круг
+    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    // Тень в стиле FAB
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 3,
   },
   wideBackBtn: {
-    flexDirection: 'row', // Ставим стрелку и текст в один ряд
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,
-    paddingHorizontal: 12, // Дает ширину кнопке
-    borderRadius: 12, // Скругленные углы капсулы
-    // Тень в стиле FAB
+    paddingHorizontal: 12,
+    borderRadius: 12,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
@@ -116,5 +110,4 @@ export const s = StyleSheet.create({
     fontSize: 13,
     fontWeight: 'bold',
   },
-  
 });
