@@ -58,9 +58,12 @@ export default function MovieListScreen() {
     removeMovie(id);
     setDeletingMovieId(null);
   };
-  const handleDeleteRequest = (id: string) => {
+  const handleDeleteRequest = async (id: string) => {
     const target = movies.find(m => m.id === id);
     if (target?.isLocked) return;
+    if (isVibrationEnabled) {
+      await Haptics.impact(Haptics.ImpactFeedbackStyle.Heavy);
+    }
     setDeletingMovieId(id);
   };
   const handleToggleFilters = async () => {

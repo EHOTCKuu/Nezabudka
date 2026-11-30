@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { View, Text, Pressable, Image, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Movie, MovieStatus, useMovieStore } from '../../store';
 import { MovieStatusButton } from '../MovieStatusButton/MovieStatusButton';
 import { styles as globalStyles } from '../../styles/styles';
@@ -77,6 +78,7 @@ export const MovieCard = ({
       onPress={handleCardPress}
       renderLeftActions={renderDeleteAction}
       renderRightActions={renderLockAction}
+      disableLeftActions={isLocked}
     >
       <View
         style={[globalStyles.movieItem, localStyles.card, {
@@ -121,12 +123,25 @@ export const MovieCard = ({
               </Text>
             </View>
           </View>
-          <MovieStatusButton
-            status={item.status}
-            isDark={isDark}
-            onPress={() => onStatusChange(item.id, item.status)}
-          />
+          <View
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+          >
+            <MovieStatusButton
+              status={item.status}
+              isDark={isDark}
+              isLocked={isLocked}
+              onPress={() => onStatusChange(item.id, item.status)}
+            />
+          </View>
         </View>
+        {isLocked && (
+          <View style={localStyles.lockOverlay} pointerEvents="none">
+            <View style={localStyles.lockBadge}>
+              <Ionicons name="lock-closed" size={14} color="#000" />
+            </View>
+          </View>
+        )}
         {isHolding && (
           <View style={localStyles.holdHint} pointerEvents="none">
             <Text style={[localStyles.holdHintText, { color: isDark ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.55)' }]}>{SWIPE_HINT}</Text>
@@ -146,6 +161,23 @@ const localStyles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  lockOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+  },
+  lockBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#f1c40f',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.2)',
   },
   holdHint: {
     position: 'absolute',

@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Modal, View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { successModalStyles as styles } from './SuccessModal.styles';
+import { useMovieStore } from '../../store';
+import * as Haptics from '../../utils/haptics';
 interface SuccessModalProps {
   visible: boolean;
   onClose: () => void;
@@ -10,6 +12,16 @@ interface SuccessModalProps {
   themeColors: { text: string; accent: string };
 }
 export const SuccessModal = ({ visible, onClose, title, isDark, themeColors }: SuccessModalProps) => {
+  const isVibrationEnabled = useMovieStore((state) => state.isVibrationEnabled);
+  useEffect(() => {
+    if (visible && isVibrationEnabled) {
+      Haptics.notify(Haptics.NotificationFeedbackType.Success);
+    }
+  }, [visible, isVibrationEnabled]);
+  const handleClose = async () => {
+    if (isVibrationEnabled) await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
+    onClose();
+  };
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
@@ -31,7 +43,7 @@ export const SuccessModal = ({ visible, onClose, title, isDark, themeColors }: S
           </Text>
           <TouchableOpacity
             style={[styles.btn, { backgroundColor: themeColors.accent }]}
-            onPress={onClose}
+            onPress={handleClose}
             activeOpacity={0.8}
           >
             <Text style={[styles.btnText, { color: isDark ? '#000' : '#fff' }]}>

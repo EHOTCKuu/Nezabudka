@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Movie } from '../../store';
+import { Movie, useMovieStore } from '../../store';
 import { getModalStyles } from './ProgressModal.styles';
+import * as Haptics from '../../utils/haptics';
 interface ProgressModalProps {
   isVisible: boolean;
   onClose: () => void;
@@ -28,6 +29,7 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
   const [season, setSeason] = useState<string>(String(initialSeason));
   const [episode, setEpisode] = useState<string>(String(initialEpisode));
   const styles = useMemo(() => getModalStyles(isDark), [isDark]);
+  const isVibrationEnabled = useMovieStore((state) => state.isVibrationEnabled);
   const [wasVisible, setWasVisible] = useState(false);
   if (isVisible !== wasVisible) {
     setWasVisible(isVisible);
@@ -36,14 +38,21 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
       setEpisode(String(initialEpisode));
     }
   }
-  const handleDecrement = (setter: React.Dispatch<React.SetStateAction<string>>) => {
+  const handleDecrement = async (setter: React.Dispatch<React.SetStateAction<string>>) => {
+    if (isVibrationEnabled) await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
     setter(prev => String(Math.max(1, Number(prev) - 1)));
   };
-  const handleIncrement = (setter: React.Dispatch<React.SetStateAction<string>>) => {
+  const handleIncrement = async (setter: React.Dispatch<React.SetStateAction<string>>) => {
+    if (isVibrationEnabled) await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
     setter(prev => String(Number(prev) + 1));
   };
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (isVibrationEnabled) await Haptics.notify(Haptics.NotificationFeedbackType.Success);
     onSave(movieId, Number(season), Number(episode));
+    onClose();
+  };
+  const handleCancel = async () => {
+    if (isVibrationEnabled) await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
     onClose();
   };
   return (
@@ -93,7 +102,7 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
             </View>
           </View>
           <View style={styles.modalButtons}>
-            <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
+            <TouchableOpacity onPress={handleCancel} style={styles.cancelButton}>
               <Text style={styles.cancelButtonText}>Отмена</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleSave} style={styles.saveButton}>

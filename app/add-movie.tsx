@@ -53,6 +53,15 @@ export default function AddMovieScreen() {
     await triggerLight();
     router.back();
   };
+  const handleOpenSettings = async () => {
+    await triggerLight();
+    setSettingsVisible(true);
+  };
+  const handleResultPress = async (item: any) => {
+    await triggerLight();
+    const movieData = buildMovieData(item, type);
+    router.push({ pathname: "/movie/[id]", params: { id: movieData.id, previewData: JSON.stringify(movieData) } } as any);
+  };
   const currentMode = theme === 'system' ? (systemColorScheme || 'dark') : theme;
   const isDark = currentMode === 'dark';
   const themeColors = isDark ? Colors.dark : Colors.light;
@@ -181,7 +190,7 @@ export default function AddMovieScreen() {
             </TouchableOpacity>
             <Text style={[s.headerTitle, { color: themeColors.text }]}>Поиск кино</Text>
             <View style={{ width: 50 }} />
-            <TouchableOpacity onPress={() => setSettingsVisible(true)} style={{ padding: 5 }}>
+            <TouchableOpacity onPress={handleOpenSettings} style={{ padding: 5 }}>
               <Ionicons name="settings-outline" size={24} color={themeColors.text} />
             </TouchableOpacity>
             </View>
@@ -261,10 +270,7 @@ export default function AddMovieScreen() {
             return (
               <TouchableOpacity
                 style={[mainStyles.movieItem, { backgroundColor: isDark ? '#1a1a1a' : '#fff' }]}
-                onPress={() => {
-                  const movieData = buildMovieData(item, type);
-                  router.push({ pathname: "/movie/[id]", params: { id: movieData.id, previewData: JSON.stringify(movieData) } } as any);
-                }}
+                onPress={() => handleResultPress(item)}
               >
                 {item.poster?.previewUrl ? (
                   <Image source={{ uri: item.poster.previewUrl }} style={StyleSheet.absoluteFill} blurRadius={15} />

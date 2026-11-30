@@ -8,8 +8,9 @@ interface MovieStatusBadgeProps {
   status: MovieStatus;
   onPress: () => void;
   isDark: boolean;
+  isLocked?: boolean;
 }
-export const MovieStatusBadge = ({ status, onPress, isDark }: MovieStatusBadgeProps) => {
+export const MovieStatusBadge = ({ status, onPress, isDark, isLocked = false }: MovieStatusBadgeProps) => {
   const { statusColors, isVibrationEnabled } = useMovieStore();
   const activeColor = statusColors[status] ||
     (status === 'watched' ? '#2ecc71' : status === 'watching' ? '#f39c12' : '#95a5a6');
@@ -38,10 +39,11 @@ export const MovieStatusBadge = ({ status, onPress, isDark }: MovieStatusBadgePr
         {
           backgroundColor: activeColor + 'CC',
           borderColor: activeColor,
-        }
+        },
+        isLocked && { backgroundColor: '#7f8c8dCC', borderColor: '#7f8c8d', opacity: 0.7 }
       ]}>
         <Ionicons
-          name={icon}
+          name={isLocked ? 'lock-closed' : icon}
           size={26}
           color={isDark ? '#fff' : '#000'}
         />

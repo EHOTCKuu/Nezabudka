@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { getSegmentedFilterStyles } from './SegmentedFilter.styles';
 import { Colors } from '../../../src/styles/colors';
+import * as Haptics from '../../utils/haptics';
 interface SegmentedFilterProps<T extends string> {
   options: { value: T; label: string }[];
   selectedValue: T;
@@ -16,6 +17,10 @@ export const SegmentedFilter = <T extends string>({
 }: SegmentedFilterProps<T>) => {
   const styles = useMemo(() => getSegmentedFilterStyles(isDark), [isDark]);
   const activeColor = isDark ? Colors.dark.accent : Colors.light.accent;
+  const handleSelect = async (value: T) => {
+    await Haptics.select();
+    onSelect(value);
+  };
   return (
     <View style={styles.radioGroup}>
       {options.map((option) => {
@@ -27,7 +32,7 @@ export const SegmentedFilter = <T extends string>({
               styles.radioButton,
               isActive && { backgroundColor: activeColor, borderColor: activeColor }
             ]}
-            onPress={() => onSelect(option.value)}
+            onPress={() => handleSelect(option.value)}
           >
             <Text style={[styles.radioText, isActive && styles.radioTextActive]}>
               {option.label}

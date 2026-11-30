@@ -26,6 +26,7 @@ import { ThemeModal } from '../../src/components/ThemeModal/ThemeModal';
 import { ReviewModal } from '../../src/components/ReviewModal/ReviewModal';
 import { SuccessModal } from '../../src/components/SuccessModal/SuccessModal';
 import { DeleteModal } from '../../src/components/DeleteModal/DeleteModal';
+import { useHaptics } from '../../src/components/VibrationToggle/useHaptics';
 export default function MovieDetailsScreen() {
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [previewStatus, setPreviewStatus] = useState<MovieStatus>('unwatched');
@@ -36,7 +37,8 @@ export default function MovieDetailsScreen() {
   const router = useRouter();
   const systemColorScheme = useColorScheme();
   const [reviewModalVisible, setReviewModalVisible] = useState(false);
-  const { movies, addMovie, updateStatus, updateProgress, theme, updateWatchUrl, setTheme, removeMovie, updateUserReview } = useMovieStore();
+  const { movies, addMovie, updateStatus, updateProgress, theme, updateWatchUrl, setTheme, removeMovie, updateUserReview, isVibrationEnabled } = useMovieStore();
+  const { triggerLight, triggerMedium, triggerHeavy, triggerSuccess } = useHaptics(isVibrationEnabled);
   const [urlModalVisible, setUrlModalVisible] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -64,38 +66,74 @@ export default function MovieDetailsScreen() {
   if (!movie) return null;
   const isPreview = !storedMovie;
   const isLocked = storedMovie?.isLocked === true;
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (isLocked) {
       setIsDeleting(false);
       return;
     }
+    await triggerHeavy();
     removeMovie(movie.id);
     setIsDeleting(false);
     router.replace('/(tabs)');
   };
-  const handleOpenLink = () => {
+  const handleBack = async () => {
+    await triggerLight();
+    router.back();
+  };
+  const handleOpenSettings = async () => {
+    await triggerLight();
+    setSettingsVisible(true);
+  };
+  const handleOpenLink = async () => {
+    await triggerLight();
     if (movie.watchUrl) {
       Linking.openURL(movie.watchUrl).catch(() => Alert.alert("Ошибка", "Некорректная ссылка"));
     }
   };
   const handleCopy = async () => {
+    await triggerLight();
     await Clipboard.setStringAsync(movie.watchUrl || '');
     Alert.alert("Скопировано", "Ссылка сохранена в буфер обмена");
   };
-  const handleSaveUrl = () => {
+  const handleSaveUrl = async () => {
     if (!isLocked) {
+      await triggerMedium();
       updateWatchUrl(movie.id, tempUrl);
+    } else {
+      await triggerLight();
     }
     setUrlModalVisible(false);
+  };
+  const handleOpenUrlModal = async () => {
+    await triggerLight();
+    setTempUrl(movie.watchUrl || '');
+    setUrlModalVisible(true);
+  };
+  const handleCloseUrlModal = async () => {
+    await triggerLight();
+    setUrlModalVisible(false);
+  };
+  const handleOpenReview = async () => {
+    await triggerLight();
+    setReviewModalVisible(true);
+  };
+  const handleDeletePress = async () => {
+    await triggerHeavy();
+    setIsDeleting(true);
   };
   const currentMode = theme === 'system' ? (systemColorScheme || 'dark') : theme;
   const isDark = currentMode === 'dark';
   const themeColors = isDark ? Colors.dark : Colors.light;
-  const handleStatusChange = () => {
+  const handleStatusChange = async () => {
     if (isLocked) return;
     const nextStatus: MovieStatus =
       previewStatus === 'unwatched' ? 'watching' :
       previewStatus === 'watching' ? 'watched' : 'unwatched';
+    if (nextStatus === 'watched') {
+      await triggerSuccess();
+    } else {
+      await triggerMedium();
+    }
     if (isPreview) {
       setPreviewStatus(nextStatus);
     } else if (storedMovie) {
@@ -103,11 +141,13 @@ export default function MovieDetailsScreen() {
       setPreviewStatus(nextStatus);
     }
   };
-  const openEdit = () => {
+  const openEdit = async () => {
+    await triggerLight();
     setIsModalVisible(true);
   };
-  const handleAddAction = () => {
+  const handleAddAction = async () => {
     if (isPreview && movie) {
+      await triggerSuccess();
       const movieToSave: Movie = {
         ...movie,
         status: previewStatus,
@@ -137,7 +177,7 @@ export default function MovieDetailsScreen() {
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <View style={s.header}>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={handleBack}
             style={[s.backBtn, !isDark && { backgroundColor: 'rgba(0,0,0,0.1)' }]}
           >
             <Ionicons name="arrow-back" size={24} color={isDark ? "#FFF" : "#000"} />
@@ -147,7 +187,7 @@ export default function MovieDetailsScreen() {
             {movie.title}
           </Text>
           <View style={{ width: 40 }} />
-          <TouchableOpacity onPress={() => setSettingsVisible(true)} style={{ padding: 5 }}>
+          <TouchableOpacity onPress={handleOpenSettings} style={{ padding: 5 }}>
             <Ionicons name="settings-outline" size={24} color={themeColors.text} />
           </TouchableOpacity>
         </View>
@@ -168,7 +208,7 @@ export default function MovieDetailsScreen() {
             </Text>
             <TouchableOpacity
               style={[s.urlMainButton, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#f2f2f7', opacity: isLocked ? 0.5 : 1 }]}
-              onPress={() => { setTempUrl(movie.watchUrl || ''); setUrlModalVisible(true); }}
+              onPress={handleOpenUrlModal}
               disabled={isLocked}
             >
               <Ionicons
@@ -187,7 +227,7 @@ export default function MovieDetailsScreen() {
               <View style={{ marginTop: 15 }}>
                 <TouchableOpacity
                   style={[s.urlMainButton, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#f2f2f7', opacity: isLocked ? 0.5 : 1 }]}
-                  onPress={() => setReviewModalVisible(true)}
+                  onPress={handleOpenReview}
                   disabled={isLocked}
                 >
                   <Ionicons name="star" size={20} color="#f1c40f" />
@@ -262,6 +302,7 @@ export default function MovieDetailsScreen() {
                 status={previewStatus}
                 onPress={handleStatusChange}
                 isDark={isDark}
+                isLocked={isLocked}
               />
                         {movie.type === 'series' && (
               <TouchableOpacity
@@ -303,7 +344,7 @@ export default function MovieDetailsScreen() {
                 <>
                   <TouchableOpacity
                     style={{ paddingVertical: 15, width: '100%', alignItems: 'center' }}
-                    onPress={() => setIsDeleting(true)}
+                    onPress={handleDeletePress}
                   >
                     <Text style={{ color: '#ff4757', fontWeight: 'bold', fontSize: 16 }}>
                       Удалить из списка
@@ -427,7 +468,7 @@ export default function MovieDetailsScreen() {
               ) : null}
               <View style={[s.modalButtons, { marginTop: 20, justifyContent: 'center' }]}>
                 <TouchableOpacity
-                  onPress={() => setUrlModalVisible(false)}
+                  onPress={handleCloseUrlModal}
                   style={[s.modalBtn, { flex: 1 }]}
                 >
                   <Text style={{ color: '#fff', textAlign: 'center' }}>Отмена</Text>

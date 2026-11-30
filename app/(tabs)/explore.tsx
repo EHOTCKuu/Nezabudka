@@ -16,9 +16,10 @@ import { styles } from '../../src/styles/explore.styles';
 import { Colors } from '../../src/styles/colors';
 import { ThemeModal } from '../../src/components/ThemeModal/ThemeModal';
 import { ErrorModal } from '../../src/components/ErrorModal/ErrorModal';
+import * as Haptics from '../../src/utils/haptics';
 export default function ExploreScreen() {
   const systemColorScheme = useColorScheme();
-  const { movies, removeMovie, theme, setTheme } = useMovieStore();
+  const { movies, removeMovie, theme, setTheme, isVibrationEnabled } = useMovieStore();
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [errorVisible, setErrorVisible] = useState(false);
   const isDark = theme === 'system' ? systemColorScheme === 'dark' : theme === 'dark';
@@ -37,8 +38,14 @@ export default function ExploreScreen() {
   const rank = getRankData(watched);
   const exportToTxt = async () => {
     if (movies.length === 0) {
+      if (isVibrationEnabled) {
+        await Haptics.notify(Haptics.NotificationFeedbackType.Error);
+      }
       setErrorVisible(true);
       return;
+    }
+    if (isVibrationEnabled) {
+      await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
     }
     let fileContent = `--- МОЙ КИНОСПИСОК (Выгрузка от ${new Date().toLocaleDateString()}) ---\n`;
     fileContent += `Всего позиций: ${movies.length}\n`;
@@ -81,19 +88,32 @@ export default function ExploreScreen() {
       "Сброс данных",
       "Это безвозвратно удалит все фильмы. Вы уверены?",
       [
-        { text: "Отмена", style: "cancel" },
-        { text: "Удалить всё", style: "destructive", onPress: () => {
+        { text: "Отмена", style: "cancel", onPress: async () => {
+          if (isVibrationEnabled) {
+            await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
+          }
+        }},
+        { text: "Удалить всё", style: "destructive", onPress: async () => {
+          if (isVibrationEnabled) {
+            await Haptics.impact(Haptics.ImpactFeedbackStyle.Heavy);
+          }
           movies.forEach(m => removeMovie(m.id));
         }}
       ]
     );
+  };
+  const handleOpenSettings = async () => {
+    if (isVibrationEnabled) {
+      await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
+    }
+    setSettingsVisible(true);
   };
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 }}>
           <Text style={[styles.pageTitle, { color: themeColors.text, marginBottom: 0 }]}>Статистика</Text>
-          <TouchableOpacity onPress={() => setSettingsVisible(true)} style={{ padding: 5 }}>
+          <TouchableOpacity onPress={handleOpenSettings} style={{ padding: 5 }}>
             <Ionicons name="settings-outline" size={24} color={themeColors.text} />
           </TouchableOpacity>
         </View>

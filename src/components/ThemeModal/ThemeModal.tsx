@@ -28,7 +28,7 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({
   const styles = useMemo(() => getThemeModalStyles(isDark), [isDark]);
   const [colorModalVisible, setColorModalVisible] = useState(false);
   const { isVibrationEnabled, toggleVibration } = useMovieStore();
-  const { triggerLight, triggerSuccess } = useHaptics(isVibrationEnabled);
+  const { triggerLight } = useHaptics(isVibrationEnabled);
   const activeColor = isDark ? Colors.dark.accent : Colors.light.accent;
   const themeOptions: { key: ThemeMode; label: string }[] = [
     { key: 'light', label: 'Светлая' },
@@ -40,7 +40,7 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({
     onThemeChange(theme);
   };
   const handleClose = async () => {
-    await triggerSuccess();
+    await triggerLight();
     onClose();
   };
   return (

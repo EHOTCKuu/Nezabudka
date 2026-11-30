@@ -51,9 +51,6 @@ export const getThemeModalStyles = (isDark: boolean) => {
       justifyContent: 'center',
       alignItems: 'center',
     },
-    radioActive: {
-      borderColor: '#007AFF'
-    },
     radioInner: {
       width: 10,
       height: 10,

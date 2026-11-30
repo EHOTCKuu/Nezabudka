@@ -61,65 +61,11 @@ export const s = StyleSheet.create({
     color: 'rgba(255,255,255,0.6)',
     textAlign: 'center'
   },
-  seriesBox: {
-    backgroundColor: 'rgba(0,122,255,0.15)',
-    padding: 15,
-    borderRadius: 14,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(0,122,255,0.3)',
-  },
-  seriesText: {
-    fontSize: 13,
-    color: '#007AFF',
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
   seriesValue: { color: '#FFF', fontSize: 18, fontWeight: 'bold', marginTop: 4 },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10
-  },
-  statusText: {
-    marginLeft: 10,
-    fontWeight: '700',
-    fontSize: 16,
-  },
   divider: {
     height: 1,
     backgroundColor: 'rgba(255,255,255,0.1)',
     marginVertical: 20,
-  },
-  date: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
-    textAlign: 'center',
-    fontStyle: 'italic'
-  },
-  ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    alignSelf: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 10,
-    marginBottom: 20,
-  },
-  ratingValue: {
-    color: '#FFF',
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginLeft: 8,
-  },
-  ratingLabel: {
-    color: 'rgba(255, 255, 255, 0.5)',
-    fontSize: 12,
-    marginLeft: 6,
-    textTransform: 'uppercase',
   },
   descriptionSection: {
     marginTop: 25,
@@ -154,24 +100,6 @@ export const s = StyleSheet.create({
     fontSize: 14,
     marginBottom: 10,
   },
-  interactiveRow: {
-    width: '100%',
-    marginVertical: 15,
-  },
-  statusBadgeLarge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 15,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  statusTextLarge: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginLeft: 10,
-    letterSpacing: 1,
-  },
   seriesEditBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -184,9 +112,6 @@ export const s = StyleSheet.create({
     marginBottom: 20,
   },
   seriesLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 13, textTransform: 'uppercase' },
-  watchedGlass: { backgroundColor: 'rgba(46, 204, 113, 0.1)', borderColor: 'rgba(46, 204, 113, 0.3)' },
-  watchingGlass: { backgroundColor: 'rgba(243, 156, 18, 0.1)', borderColor: 'rgba(243, 156, 18, 0.3)' },
-  unwatchedGlass: { backgroundColor: 'rgba(255, 255, 255, 0.05)', borderColor: 'rgba(255, 255, 255, 0.1)' },
   bottomActions: {
     padding: 20,
     paddingBottom: Platform.OS === 'ios' ? 10 : 20,
@@ -226,22 +151,6 @@ export const s = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  linkModalButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  linkBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  linkBtnText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
   linkActionRow: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -261,29 +170,6 @@ export const s = StyleSheet.create({
     color: '#fff',
     fontWeight: 'bold',
     fontSize: 13,
-  },
-  stepperContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: 'rgba(150,150,150,0.1)',
-    borderRadius: 12,
-    width: '65%',
-    height: 48,
-    paddingHorizontal: 4,
-  },
-  stepperBtn: {
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  stepperInput: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 18,
-    fontWeight: 'bold',
-    height: '100%',
   },
   modalOverlay: {
     flex: 1,
@@ -315,13 +201,6 @@ export const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#333',
     color: '#fff'
-  },
-  modalInputGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 15,
-    width: '100%'
   },
   modalButtons: {
     flexDirection: 'row',

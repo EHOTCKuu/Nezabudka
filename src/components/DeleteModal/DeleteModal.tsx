@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from '../../utils/haptics';
+import { useMovieStore } from '../../store';
 import { modalStyles as styles } from './DeleteModal.styles';
 interface DeleteMovieModalProps {
   movieId: string | null;
@@ -20,6 +21,7 @@ export function DeleteModal({
   const [countdown, setCountdown] = useState(10);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isVibrationEnabled = useMovieStore((state) => state.isVibrationEnabled);
   const [prevMovieId, setPrevMovieId] = useState<string | null>(null);
   if (movieId !== prevMovieId) {
     setPrevMovieId(movieId);
@@ -27,6 +29,12 @@ export function DeleteModal({
       setCountdown(9);
     }
   }
+  useEffect(() => {
+    if (movieId && isVibrationEnabled) {
+      Haptics.notify(Haptics.NotificationFeedbackType.Warning);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [movieId]);
   useEffect(() => {
     if (!movieId) return;
     timerRef.current = setTimeout(() => {
@@ -41,15 +49,23 @@ export function DeleteModal({
     };
   }, [movieId, onConfirm]);
   if (!movieId) return null;
-  const handleManualDelete = () => {
-    Haptics.notify(Haptics.NotificationFeedbackType.Warning);
+  const handleManualDelete = async () => {
+    if (isVibrationEnabled) {
+      await Haptics.impact(Haptics.ImpactFeedbackStyle.Heavy);
+    }
     onConfirm(movieId);
+  };
+  const handleClose = async () => {
+    if (isVibrationEnabled) {
+      await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
+    }
+    onClose();
   };
   return (
     <Modal visible={!!movieId} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={[styles.content, { backgroundColor: isDark ? '#1c1c1e' : '#fff' }]}>
-          <TouchableOpacity style={styles.closeBtn} onPress={onClose} hitSlop={10}>
+          <TouchableOpacity style={styles.closeBtn} onPress={handleClose} hitSlop={10}>
             <Ionicons
               name="close"
               size={24}

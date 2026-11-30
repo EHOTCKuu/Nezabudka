@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
-import * as Haptics from '../../utils/haptics';
+import { useMovieStore } from '../../store';
+import { useHaptics } from '../VibrationToggle/useHaptics';
 import { addBtnStyles as styles } from './AddMovieButton.styles';
 import { SuccessModal } from '../SuccessModal/SuccessModal';
 import { Colors } from '../../../src/styles/colors';
@@ -13,12 +14,16 @@ interface AddMovieButtonProps {
 }
 export const AddMovieButton = ({ isExist, onPress, isDark, accentColor, movieTitle }: AddMovieButtonProps) => {
   const [showSuccess, setShowSuccess] = useState(false);
-  const handlePress = () => {
-    if (!isExist) {
-      Haptics.notify(Haptics.NotificationFeedbackType.Success);
-      onPress();
-      setShowSuccess(true);
+  const isVibrationEnabled = useMovieStore((state) => state.isVibrationEnabled);
+  const { triggerSuccess, triggerLight } = useHaptics(isVibrationEnabled);
+  const handlePress = async () => {
+    if (isExist) {
+      await triggerLight();
+      return;
     }
+    await triggerSuccess();
+    onPress();
+    setShowSuccess(true);
   };
   const themeColors = isDark ? Colors.dark : Colors.light;
   const disabledBg = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';

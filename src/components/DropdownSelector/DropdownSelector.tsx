@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../../src/styles/colors';
 import { getDropdownStyles } from './DropdownSelector.styles';
+import * as Haptics from '../../utils/haptics';
 const GENRES = [
   { value: '', label: 'Все жанры' },
   { value: 'драма', label: 'Драма' },
@@ -45,9 +46,22 @@ export const DropdownSelector: React.FC<DropdownSelectorProps> = ({
   const label = isGenre ? 'Жанр' : 'Страна';
   const options = isGenre ? GENRES : COUNTRIES;
   const selectedLabel = options.find(opt => opt.value === selectedValue)?.label || label;
+  const handleOpen = async () => {
+    await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
+    setModalVisible(true);
+  };
+  const handleClose = async () => {
+    await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
+    setModalVisible(false);
+  };
+  const handleOptionSelect = async (value: string) => {
+    await Haptics.select();
+    onSelect(value);
+    setModalVisible(false);
+  };
   return (
     <>
-      <TouchableOpacity style={styles.triggerBtn} onPress={() => setModalVisible(true)}>
+      <TouchableOpacity style={styles.triggerBtn} onPress={handleOpen}>
         <Text style={styles.triggerText} numberOfLines={1}>
           {selectedLabel}
         </Text>
@@ -63,7 +77,7 @@ export const DropdownSelector: React.FC<DropdownSelectorProps> = ({
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{label}</Text>
-              <TouchableOpacity onPress={() => setModalVisible(false)}>
+              <TouchableOpacity onPress={handleClose}>
                 <Ionicons name="close" size={24} color={isDark ? 'rgba(255,255,255,0.5)' : '#999'} />
               </TouchableOpacity>
             </View>
@@ -74,10 +88,7 @@ export const DropdownSelector: React.FC<DropdownSelectorProps> = ({
                   <TouchableOpacity
                     key={option.value}
                     style={styles.optionItem}
-                    onPress={() => {
-                      onSelect(option.value);
-                      setModalVisible(false);
-                    }}
+                    onPress={() => handleOptionSelect(option.value)}
                   >
                     <Text style={[
                       styles.optionText,

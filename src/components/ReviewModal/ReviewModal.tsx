@@ -3,6 +3,8 @@ import { View, Text, TextInput, TouchableOpacity, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../styles/colors';
 import { getReviewModalStyles } from './ReviewModal.styles';
+import { useMovieStore } from '../../store';
+import * as Haptics from '../../utils/haptics';
 interface ReviewModalProps {
   isVisible: boolean;
   onClose: () => void;
@@ -23,6 +25,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
   const [notes, setNotes] = useState(initialNotes);
   const styles = useMemo(() => getReviewModalStyles(isDark), [isDark]);
   const activeColor = isDark ? Colors.dark.accent : Colors.light.accent;
+  const isVibrationEnabled = useMovieStore((state) => state.isVibrationEnabled);
   const [wasVisible, setWasVisible] = useState(false);
   if (isVisible !== wasVisible) {
     setWasVisible(isVisible);
@@ -31,6 +34,18 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
       setNotes(initialNotes);
     }
   }
+  const handleRating = async (star: number) => {
+    if (isVibrationEnabled) await Haptics.select();
+    setRating(star);
+  };
+  const handleSave = async () => {
+    if (isVibrationEnabled) await Haptics.notify(Haptics.NotificationFeedbackType.Success);
+    onSave(rating, notes);
+  };
+  const handleCancel = async () => {
+    if (isVibrationEnabled) await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
+    onClose();
+  };
   return (
     <Modal visible={isVisible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
@@ -43,7 +58,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
           </Text>
           <View style={styles.starsRow}>
             {[1, 2, 3, 4, 5].map((star) => (
-              <TouchableOpacity key={star} onPress={() => setRating(star)}>
+              <TouchableOpacity key={star} onPress={() => handleRating(star)}>
                 <Ionicons
                   name={star <= rating ? "star" : "star-outline"}
                   size={32}
@@ -66,11 +81,11 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
             textAlignVertical="top"
           />
           <View style={styles.buttonsRow}>
-            <TouchableOpacity onPress={onClose} style={[styles.btn, { backgroundColor: 'rgba(150,150,150,0.2)' }]}>
+            <TouchableOpacity onPress={handleCancel} style={[styles.btn, { backgroundColor: 'rgba(150,150,150,0.2)' }]}>
               <Text style={{ color: isDark ? '#fff' : '#000' }}>Отмена</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => onSave(rating, notes)}
+              onPress={handleSave}
               style={[styles.btn, { backgroundColor: activeColor }]}
             >
               <Text style={[styles.btnText, { color: isDark ? '#000' : '#fff' }]}>
