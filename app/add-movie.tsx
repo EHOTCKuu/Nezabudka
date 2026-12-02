@@ -18,9 +18,10 @@ import { AddMovieButton } from '../src/components/AddMovieButton/AddMovieButton'
 import { useHaptics } from '../src/components/VibrationToggle/useHaptics';
 const BASE_URL = 'https://api.poiskkino.dev/';
 const searchCache = new Map<string, any[]>();
+const MIN_QUERY_LENGTH = 3;
 const isSeriesType = (type?: string) => {
-  const t = (type || '').toLowerCase();
-  return t.includes('series') || t.includes('show') || t === 'anime';
+  const value = (type || '').toLowerCase();
+  return value.includes('series') || value.includes('show') || value === 'anime';
 };
 const buildMovieData = (item: any, type: 'all' | 'movie' | 'series'): Movie => {
   const isSeries = type === 'series' || isSeriesType(item.type);
@@ -36,7 +37,7 @@ const buildMovieData = (item: any, type: 'all' | 'movie' | 'series'): Movie => {
     ratingKP: item.rating?.kp,
     ratingIMDb: item.rating?.imdb,
     country: item.countries?.[0]?.name || '—',
-    genres: item.genres?.map((g: any) => g.name),
+    genres: item.genres?.map((genre: any) => genre.name),
     duration: item.movieLength || item.seriesLength,
     season: isSeries ? 1 : undefined,
     episode: isSeries ? 1 : undefined,
@@ -48,6 +49,20 @@ export default function AddMovieScreen() {
   const { movies, addMovie, apiKey, setApiKey, theme, setTheme } = useMovieStore();
   const isVibrationEnabled = useMovieStore((state) => state.isVibrationEnabled);
   const { triggerLight } = useHaptics(isVibrationEnabled);
+  const [query, setQuery] = useState('');
+  const [type, setType] = useState<'all' | 'movie' | 'series'>('all');
+  const [searchMode, setSearchMode] = useState<'auto' | 'manual'>('manual');
+  const [rawResults, setRawResults] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [settingsVisible, setSettingsVisible] = useState(false);
+  const [selectedGenre, setSelectedGenre] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState('');
+  const abortController = useRef<AbortController | null>(null);
+  const currentMode = theme === 'system' ? (systemColorScheme || 'dark') : theme;
+  const isDark = currentMode === 'dark';
+  const themeColors = isDark ? Colors.dark : Colors.light;
   const handleBack = async () => {
     await triggerLight();
     router.back();
@@ -61,23 +76,9 @@ export default function AddMovieScreen() {
     const movieData = buildMovieData(item, type);
     router.push({ pathname: "/movie/[id]", params: { id: movieData.id, previewData: JSON.stringify(movieData) } } as any);
   };
-  const currentMode = theme === 'system' ? (systemColorScheme || 'dark') : theme;
-  const isDark = currentMode === 'dark';
-  const themeColors = isDark ? Colors.dark : Colors.light;
-  const [query, setQuery] = useState('');
-  const [type, setType] = useState<'all' | 'movie' | 'series'>('all');
-  const [searchMode, setSearchMode] = useState<'auto' | 'manual'>('manual');
-  const [rawResults, setRawResults] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [hasSearched, setHasSearched] = useState(false);
-  const [settingsVisible, setSettingsVisible] = useState(false);
-  const [selectedGenre, setSelectedGenre] = useState('');
-  const [selectedCountry, setSelectedCountry] = useState('');
-  const abortController = useRef<AbortController | null>(null);
   const performSearch = async (text: string) => {
     const queryKey = text.trim().toLowerCase();
-    if (queryKey.length < 3) return;
+    if (queryKey.length < MIN_QUERY_LENGTH) return;
     if (searchCache.has(queryKey)) {
       setRawResults(searchCache.get(queryKey) || []);
       setHasSearched(true);
@@ -90,7 +91,7 @@ export default function AddMovieScreen() {
       setError('Введите код доступа к API Кинопоиска');
       return;
     }
-    if (abortController.current) abortController.current.abort();
+    abortController.current?.abort();
     abortController.current = new AbortController();
     setLoading(true);
     setError(null);
@@ -119,33 +120,28 @@ export default function AddMovieScreen() {
     performSearchRef.current = performSearch;
   });
   useEffect(() => {
-    if (query.trim().length < 3) return;
-    if (searchMode === 'auto') {
-      const timer = setTimeout(() => performSearchRef.current(query), 1000);
-      return () => clearTimeout(timer);
-    }
+    if (query.trim().length < MIN_QUERY_LENGTH) return;
+    if (searchMode !== 'auto') return;
+    const timer = setTimeout(() => performSearchRef.current(query), 1000);
+    return () => clearTimeout(timer);
   }, [query, searchMode]);
   const handleQueryChange = (text: string) => {
     setQuery(text);
-    if (text.trim().length < 3) {
+    if (text.trim().length < MIN_QUERY_LENGTH) {
       setRawResults([]);
       setHasSearched(false);
     }
   };
   const displayResults = useMemo(() => {
+    const genre = selectedGenre.toLowerCase();
+    const country = selectedCountry.toLowerCase();
     return rawResults.filter((item: any) => {
       if (type !== 'all') {
         const matchesType = type === 'series' ? isSeriesType(item.type) : !isSeriesType(item.type);
         if (!matchesType) return false;
       }
-      if (selectedGenre !== '') {
-        const hasGenre = item.genres?.some((g: any) => g.name?.toLowerCase() === selectedGenre.toLowerCase());
-        if (!hasGenre) return false;
-      }
-      if (selectedCountry !== '') {
-        const hasCountry = item.countries?.some((c: any) => c.name?.toLowerCase() === selectedCountry.toLowerCase());
-        if (!hasCountry) return false;
-      }
+      if (genre && !item.genres?.some((g: any) => g.name?.toLowerCase() === genre)) return false;
+      if (country && !item.countries?.some((c: any) => c.name?.toLowerCase() === country)) return false;
       return true;
     });
   }, [rawResults, type, selectedGenre, selectedCountry]);
@@ -153,17 +149,11 @@ export default function AddMovieScreen() {
     <View style={[s.container, { backgroundColor: themeColors.background }]}>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <View style={[s.headerWrapper, { backgroundColor: themeColors.background, borderBottomColor: themeColors.border }]}>
-          <View style={[s.header, { marginBottom: 15 }]} >
+          <View style={[s.header, { marginBottom: 15 }]}>
             <TouchableOpacity
               onPress={handleBack}
               activeOpacity={0.7}
-              style={[
-                s.wideBackBtn,
-                {
-                  backgroundColor: themeColors.accent,
-                  shadowColor: themeColors.accent,
-                }
-              ]}
+              style={[s.wideBackBtn, { backgroundColor: themeColors.accent, shadowColor: themeColors.accent }]}
             >
               <Ionicons
                 name="arrow-back"
@@ -180,7 +170,7 @@ export default function AddMovieScreen() {
             <TouchableOpacity onPress={handleOpenSettings} style={{ padding: 5 }}>
               <Ionicons name="settings-outline" size={24} color={themeColors.text} />
             </TouchableOpacity>
-            </View>
+          </View>
           <View style={{ marginBottom: 10 }}>
             <SegmentedFilter
               options={[
@@ -189,7 +179,7 @@ export default function AddMovieScreen() {
                 { value: 'series', label: 'Сериалы' },
               ]}
               selectedValue={type}
-              onSelect={(val) => setType(val)}
+              onSelect={setType}
               isDark={isDark}
             />
           </View>
@@ -200,33 +190,33 @@ export default function AddMovieScreen() {
                 { value: 'auto', label: 'Авто' },
               ]}
               selectedValue={searchMode}
-              onSelect={(val) => setSearchMode(val)}
+              onSelect={setSearchMode}
               isDark={isDark}
             />
           </View>
           <View style={s.inputWrapper}>
-              <SearchBar
-                value={query}
-                onChangeText={handleQueryChange}
-                onSubmit={() => performSearch(query)}
+            <SearchBar
+              value={query}
+              onChangeText={handleQueryChange}
+              onSubmit={() => performSearch(query)}
+              isDark={isDark}
+            />
+            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 15, paddingHorizontal: 15, marginTop: 15 }}>
+              <DropdownSelector
+                type="genre"
+                selectedValue={selectedGenre}
+                onSelect={setSelectedGenre}
                 isDark={isDark}
               />
-              <View style={{ flexDirection: 'row', gap: 10, marginBottom: 15, paddingHorizontal: 15, marginTop: 15, }}>
-                <DropdownSelector
-                  type="genre"
-                  selectedValue={selectedGenre}
-                  onSelect={setSelectedGenre}
-                  isDark={isDark}
-                />
-                <DropdownSelector
-                  type="country"
-                  selectedValue={selectedCountry}
-                  onSelect={setSelectedCountry}
-                  isDark={isDark}
-                />
-              </View>
+              <DropdownSelector
+                type="country"
+                selectedValue={selectedCountry}
+                onSelect={setSelectedCountry}
+                isDark={isDark}
+              />
+            </View>
             <View style={s.apiKeyContainer}>
-              <Text style={[s.apiKeyLabel, { color: isDark ? '#8E8E93' : '#8E8E93' }]}>
+              <Text style={[s.apiKeyLabel, { color: '#8E8E93' }]}>
                 Код доступа к API Кинопоиска
               </Text>
               <TextInput

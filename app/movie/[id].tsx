@@ -27,35 +27,41 @@ import { ReviewModal } from '../../src/components/ReviewModal/ReviewModal';
 import { SuccessModal } from '../../src/components/SuccessModal/SuccessModal';
 import { DeleteModal } from '../../src/components/DeleteModal/DeleteModal';
 import { useHaptics } from '../../src/components/VibrationToggle/useHaptics';
+const getNextStatus = (current: MovieStatus): MovieStatus => {
+  if (current === 'unwatched') return 'watching';
+  if (current === 'watching') return 'watched';
+  return 'unwatched';
+};
 export default function MovieDetailsScreen() {
+  const { id, previewData } = useLocalSearchParams();
+  const router = useRouter();
+  const systemColorScheme = useColorScheme();
+  const {
+    movies, addMovie, updateStatus, updateProgress, theme, updateWatchUrl,
+    setTheme, removeMovie, updateUserReview, isVibrationEnabled,
+  } = useMovieStore();
+  const { triggerLight, triggerMedium, triggerHeavy, triggerSuccess } = useHaptics(isVibrationEnabled);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [previewStatus, setPreviewStatus] = useState<MovieStatus>('unwatched');
   const [previewSeason, setPreviewSeason] = useState(1);
   const [previewEpisode, setPreviewEpisode] = useState(1);
   const [isDeleting, setIsDeleting] = useState(false);
-  const { id, previewData } = useLocalSearchParams();
-  const router = useRouter();
-  const systemColorScheme = useColorScheme();
   const [reviewModalVisible, setReviewModalVisible] = useState(false);
-  const { movies, addMovie, updateStatus, updateProgress, theme, updateWatchUrl, setTheme, removeMovie, updateUserReview, isVibrationEnabled } = useMovieStore();
-  const { triggerLight, triggerMedium, triggerHeavy, triggerSuccess } = useHaptics(isVibrationEnabled);
   const [urlModalVisible, setUrlModalVisible] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [tempUrl, setTempUrl] = useState('');
+  const [syncedMovieId, setSyncedMovieId] = useState<string | undefined>(undefined);
   const storedMovie = movies.find((m) => m.id === id);
   const previewMovie = useMemo(() => {
-    if (previewData) {
-      try {
-        return JSON.parse(previewData as string) as Movie;
-      } catch {
-        return null;
-      }
+    if (!previewData) return null;
+    try {
+      return JSON.parse(previewData as string) as Movie;
+    } catch {
+      return null;
     }
-    return null;
   }, [previewData]);
   const movie = storedMovie || previewMovie;
-  const [syncedMovieId, setSyncedMovieId] = useState<string | undefined>(undefined);
   if (movie && movie.id !== syncedMovieId) {
     setSyncedMovieId(movie.id);
     setPreviewStatus(movie.status || 'unwatched');
@@ -66,6 +72,10 @@ export default function MovieDetailsScreen() {
   if (!movie) return null;
   const isPreview = !storedMovie;
   const isLocked = storedMovie?.isLocked === true;
+  const hasReview = Boolean(movie.userNotes || movie.userRating);
+  const currentMode = theme === 'system' ? (systemColorScheme || 'dark') : theme;
+  const isDark = currentMode === 'dark';
+  const themeColors = isDark ? Colors.dark : Colors.light;
   const handleConfirmDelete = async () => {
     if (isLocked) {
       setIsDeleting(false);
@@ -86,9 +96,8 @@ export default function MovieDetailsScreen() {
   };
   const handleOpenLink = async () => {
     await triggerLight();
-    if (movie.watchUrl) {
-      Linking.openURL(movie.watchUrl).catch(() => Alert.alert("Ошибка", "Некорректная ссылка"));
-    }
+    if (!movie.watchUrl) return;
+    Linking.openURL(movie.watchUrl).catch(() => Alert.alert("Ошибка", "Некорректная ссылка"));
   };
   const handleCopy = async () => {
     await triggerLight();
@@ -96,11 +105,11 @@ export default function MovieDetailsScreen() {
     Alert.alert("Скопировано", "Ссылка сохранена в буфер обмена");
   };
   const handleSaveUrl = async () => {
-    if (!isLocked) {
+    if (isLocked) {
+      await triggerLight();
+    } else {
       await triggerMedium();
       updateWatchUrl(movie.id, tempUrl);
-    } else {
-      await triggerLight();
     }
     setUrlModalVisible(false);
   };
@@ -121,46 +130,35 @@ export default function MovieDetailsScreen() {
     await triggerHeavy();
     setIsDeleting(true);
   };
-  const currentMode = theme === 'system' ? (systemColorScheme || 'dark') : theme;
-  const isDark = currentMode === 'dark';
-  const themeColors = isDark ? Colors.dark : Colors.light;
   const handleStatusChange = async () => {
     if (isLocked) return;
-    const nextStatus: MovieStatus =
-      previewStatus === 'unwatched' ? 'watching' :
-      previewStatus === 'watching' ? 'watched' : 'unwatched';
+    const nextStatus = getNextStatus(previewStatus);
     if (nextStatus === 'watched') {
       await triggerSuccess();
     } else {
       await triggerMedium();
     }
-    if (isPreview) {
-      setPreviewStatus(nextStatus);
-    } else if (storedMovie) {
-      updateStatus(storedMovie.id, nextStatus);
-      setPreviewStatus(nextStatus);
-    }
+    if (!isPreview) updateStatus(movie.id, nextStatus);
+    setPreviewStatus(nextStatus);
   };
   const openEdit = async () => {
     await triggerLight();
     setIsModalVisible(true);
   };
   const handleAddAction = async () => {
-    if (isPreview && movie) {
-      await triggerSuccess();
-      const movieToSave: Movie = {
-        ...movie,
-        status: previewStatus,
-        season: previewSeason,
-        episode: previewEpisode,
-      };
-      addMovie(movieToSave);
-      setShowSuccess(true);
-      setTimeout(() => {
-        setShowSuccess(false);
-        router.replace('/(tabs)');
-      }, 1500);
-    }
+    if (!isPreview) return;
+    await triggerSuccess();
+    addMovie({
+      ...movie,
+      status: previewStatus,
+      season: previewSeason,
+      episode: previewEpisode,
+    });
+    setShowSuccess(true);
+    setTimeout(() => {
+      setShowSuccess(false);
+      router.replace('/(tabs)');
+    }, 1500);
   };
   return (
     <View style={{ flex: 1, backgroundColor: themeColors.background }}>
@@ -211,15 +209,8 @@ export default function MovieDetailsScreen() {
               onPress={handleOpenUrlModal}
               disabled={isLocked}
             >
-              <Ionicons
-                name="link"
-                size={20}
-                color={themeColors.accent}
-              />
-              <Text
-                style={[s.urlMainText, { color: themeColors.text }]}
-                numberOfLines={1}
-              >
+              <Ionicons name="link" size={20} color={themeColors.accent} />
+              <Text style={[s.urlMainText, { color: themeColors.text }]} numberOfLines={1}>
                 {movie.watchUrl ? movie.watchUrl : "ДОБАВИТЬ ССЫЛКУ"}
               </Text>
             </TouchableOpacity>
@@ -232,10 +223,10 @@ export default function MovieDetailsScreen() {
                 >
                   <Ionicons name="star" size={20} color="#f1c40f" />
                   <Text style={[s.urlMainText, { color: themeColors.text }]}>
-                    {movie.userNotes || movie.userRating ? "УПРАВЛЯТЬ ОТЗЫВОМ" : "ДОБАВИТЬ ОТЗЫВ"}
+                    {hasReview ? "УПРАВЛЯТЬ ОТЗЫВОМ" : "ДОБАВИТЬ ОТЗЫВ"}
                   </Text>
                 </TouchableOpacity>
-                {(movie.userNotes || movie.userRating) ? (
+                {hasReview && (
                   <View style={{
                     marginTop: 12,
                     padding: 16,
@@ -251,26 +242,21 @@ export default function MovieDetailsScreen() {
                   }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                       <Ionicons name="book-outline" size={24} color={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)'} />
-                      {movie.userRating !== undefined && movie.userRating > 0 ? (
+                      {(movie.userRating ?? 0) > 0 && (
                         <View style={{ flexDirection: 'row', gap: 2 }}>
                           {[1, 2, 3, 4, 5].map((star) => (
                             <Ionicons
                               key={star}
                               name="star"
                               size={16}
-                              color={star <= movie.userRating! ? '#f1c40f' : (isDark ? '#333' : '#e5e5ea')}
+                              color={star <= (movie.userRating ?? 0) ? '#f1c40f' : (isDark ? '#333' : '#e5e5ea')}
                             />
                           ))}
                         </View>
-                      ) : null}
+                      )}
                     </View>
                     {movie.userNotes ? (
-                      <Text style={{
-                        color: themeColors.text,
-                        fontSize: 14,
-                        lineHeight: 22,
-                        fontStyle: 'italic'
-                      }}>
+                      <Text style={{ color: themeColors.text, fontSize: 14, lineHeight: 22, fontStyle: 'italic' }}>
                         «{movie.userNotes}»
                       </Text>
                     ) : (
@@ -279,7 +265,7 @@ export default function MovieDetailsScreen() {
                       </Text>
                     )}
                   </View>
-                ) : null}
+                )}
               </View>
             )}
             <View style={s.rowStats}>

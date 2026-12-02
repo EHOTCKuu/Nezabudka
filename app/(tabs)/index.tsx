@@ -49,6 +49,8 @@ export default function MovieListScreen() {
       })
       .sort((a, b) => b.createdAt - a.createdAt);
   }, [search, movies, typeFilter, statusFilter, selectedGenre, selectedCountry]);
+  const haptic = (style: Haptics.ImpactStyle) =>
+    isVibrationEnabled ? Haptics.impact(style) : Promise.resolve();
   const getNextStatus = (current: MovieStatus): MovieStatus => {
     if (current === 'unwatched') return 'watching';
     if (current === 'watching') return 'watched';
@@ -61,33 +63,23 @@ export default function MovieListScreen() {
   const handleDeleteRequest = async (id: string) => {
     const target = movies.find(m => m.id === id);
     if (target?.isLocked) return;
-    if (isVibrationEnabled) {
-      await Haptics.impact(Haptics.ImpactFeedbackStyle.Heavy);
-    }
+    await haptic(Haptics.ImpactFeedbackStyle.Heavy);
     setDeletingMovieId(id);
   };
   const handleToggleFilters = async () => {
-    if (isVibrationEnabled) {
-      await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
-    }
+    await haptic(Haptics.ImpactFeedbackStyle.Light);
     setShowFilters(!showFilters);
   };
   const handleOpenSettings = async () => {
-    if (isVibrationEnabled) {
-      await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
-    }
+    await haptic(Haptics.ImpactFeedbackStyle.Light);
     setSettingsVisible(true);
   };
   const handleAddMoviePress = async () => {
-    if (isVibrationEnabled) {
-      await Haptics.impact(Haptics.ImpactFeedbackStyle.Medium);
-    }
+    await haptic(Haptics.ImpactFeedbackStyle.Medium);
     router.push('/add-movie');
   };
   const handleTypeSelect = async (type: 'all' | 'movie' | 'series') => {
-    if (isVibrationEnabled) {
-      await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
-    }
+    await haptic(Haptics.ImpactFeedbackStyle.Light);
     setTypeFilter(type);
   };
   return (

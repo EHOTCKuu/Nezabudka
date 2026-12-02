@@ -14,7 +14,7 @@ const GENRES = [
   { value: 'ужасы', label: 'Ужасы' },
   { value: 'мультфильм', label: 'Мультфильм' },
   { value: 'мелодрама', label: 'Мелодрама' },
-  { value: 'детектив', label: 'Детектив' }
+  { value: 'детектив', label: 'Детектив' },
 ];
 const COUNTRIES = [
   { value: '', label: 'Все страны' },
@@ -25,7 +25,7 @@ const COUNTRIES = [
   { value: 'Япония', label: 'Япония' },
   { value: 'Южная Корея', label: 'Корея' },
   { value: 'Испания', label: 'Испания' },
-  { value: 'Германия', label: 'Германия' }
+  { value: 'Германия', label: 'Германия' },
 ];
 interface DropdownSelectorProps {
   type: 'genre' | 'country';

@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { MovieStatus, useMovieStore } from '../../store';
 import { statusButtonStyles as styles } from './MovieStatusButton.styles';
 import * as Haptics from '../../utils/haptics';
@@ -10,16 +9,14 @@ interface MovieStatusButtonProps {
   isDark: boolean;
   isLocked?: boolean;
 }
+const STATUS_LABELS: Record<MovieStatus, string> = {
+  watched: 'СМОТРЕЛ',
+  watching: 'СМОТРЮ',
+  unwatched: 'В ОЧЕРЕДИ',
+};
 export const MovieStatusButton = ({ status, onPress, isDark, isLocked = false }: MovieStatusButtonProps) => {
   const { statusColors, isVibrationEnabled } = useMovieStore();
   const activeColor = statusColors[status];
-  const getStatusLabel = () => {
-    switch (status) {
-      case 'watched': return 'СМОТРЕЛ';
-      case 'watching': return 'СМОТРЮ';
-      default: return 'В ОЧЕРЕДИ';
-    }
-  };
   const handlePress = async () => {
     if (isVibrationEnabled) {
       await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
@@ -41,7 +38,7 @@ export const MovieStatusButton = ({ status, onPress, isDark, isLocked = false }:
           numberOfLines={1}
           style={[styles.statusText, { color: isDark ? '#fff' : '#000' }]}
         >
-          {getStatusLabel()}
+          {STATUS_LABELS[status]}
         </Text>
       </View>
     </TouchableOpacity>

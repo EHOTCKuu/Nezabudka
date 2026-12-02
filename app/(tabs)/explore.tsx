@@ -22,6 +22,10 @@ export default function ExploreScreen() {
   const { movies, removeMovie, theme, setTheme, isVibrationEnabled } = useMovieStore();
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [errorVisible, setErrorVisible] = useState(false);
+  const haptic = (style: Haptics.ImpactStyle) =>
+    isVibrationEnabled ? Haptics.impact(style) : Promise.resolve();
+  const notifyError = () =>
+    isVibrationEnabled ? Haptics.notify(Haptics.NotificationFeedbackType.Error) : Promise.resolve();
   const isDark = theme === 'system' ? systemColorScheme === 'dark' : theme === 'dark';
   const themeColors = isDark ? Colors.dark : Colors.light;
   const total = movies.length;
@@ -36,35 +40,37 @@ export default function ExploreScreen() {
     return { name: 'Новичок', icon: '👶' };
   };
   const rank = getRankData(watched);
+  const buildListFile = () => {
+    const header =
+      `--- МОЙ КИНОСПИСОК (Выгрузка от ${new Date().toLocaleDateString()}) ---\n` +
+      `Всего позиций: ${movies.length}\n` +
+      `------------------------------------------\n\n`;
+    const divider = `\n------------------------------------------\n\n`;
+    const entries = movies.map((m, i) => {
+      const statusText = m.status === 'watched' ? 'ПРОСМОТРЕНО [✓]' :
+                         m.status === 'watching' ? 'СМОТРЮ [> ]' : 'В ОЧЕРЕДИ [  ]';
+      const progressLine = m.type === 'series' ? `   Прогресс: Сезон ${m.season}, Серия ${m.episode}\n` : '';
+      const linkLine = m.watchUrl?.trim()
+        ? `   Где смотреть: ${m.watchUrl}\n`
+        : `   Ссылка: не указана\n`;
+      return (
+        `${i + 1}. ${m.title.toUpperCase()} (${m.year})\n` +
+        `   Статус: ${statusText}\n` +
+        progressLine +
+        linkLine +
+        divider
+      );
+    });
+    return header + entries.join('');
+  };
   const exportToTxt = async () => {
     if (movies.length === 0) {
-      if (isVibrationEnabled) {
-        await Haptics.notify(Haptics.NotificationFeedbackType.Error);
-      }
+      await notifyError();
       setErrorVisible(true);
       return;
     }
-    if (isVibrationEnabled) {
-      await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
-    }
-    let fileContent = `--- МОЙ КИНОСПИСОК (Выгрузка от ${new Date().toLocaleDateString()}) ---\n`;
-    fileContent += `Всего позиций: ${movies.length}\n`;
-    fileContent += `------------------------------------------\n\n`;
-    movies.forEach((m, i) => {
-      const statusText = m.status === 'watched' ? 'ПРОСМОТРЕНО [✓]' :
-                         m.status === 'watching' ? 'СМОТРЮ [> ]' : 'В ОЧЕРЕДИ [  ]';
-      fileContent += `${i + 1}. ${m.title.toUpperCase()} (${m.year})\n`;
-      fileContent += `   Статус: ${statusText}\n`;
-      if (m.type === 'series') {
-        fileContent += `   Прогресс: Сезон ${m.season}, Серия ${m.episode}\n`;
-      }
-      if (m.watchUrl && m.watchUrl.trim() !== '') {
-        fileContent += `   Где смотреть: ${m.watchUrl}\n`;
-      } else {
-        fileContent += `   Ссылка: не указана\n`;
-      }
-      fileContent += `\n------------------------------------------\n\n`;
-    });
+    await haptic(Haptics.ImpactFeedbackStyle.Light);
+    const fileContent = buildListFile();
     try {
       const baseDir = (FileSystem as any).cacheDirectory || (FileSystem as any).documentDirectory;
       const filePath = `${baseDir}my_movie_collection.txt`;
@@ -88,26 +94,24 @@ export default function ExploreScreen() {
       "Сброс данных",
       "Это безвозвратно удалит все фильмы. Вы уверены?",
       [
-        { text: "Отмена", style: "cancel", onPress: async () => {
-          if (isVibrationEnabled) {
-            await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
-          }
-        }},
+        { text: "Отмена", style: "cancel", onPress: () => haptic(Haptics.ImpactFeedbackStyle.Light) },
         { text: "Удалить всё", style: "destructive", onPress: async () => {
-          if (isVibrationEnabled) {
-            await Haptics.impact(Haptics.ImpactFeedbackStyle.Heavy);
-          }
+          await haptic(Haptics.ImpactFeedbackStyle.Heavy);
           movies.forEach(m => removeMovie(m.id));
         }}
       ]
     );
   };
   const handleOpenSettings = async () => {
-    if (isVibrationEnabled) {
-      await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
-    }
+    await haptic(Haptics.ImpactFeedbackStyle.Light);
     setSettingsVisible(true);
   };
+  const stats = [
+    { label: 'ВСЕГО', value: total, color: themeColors.text },
+    { label: 'ГОТОВО', value: watched, color: '#2ecc71' },
+    { label: 'СМОТРЮ', value: watching, color: '#f39c12' },
+    { label: 'В ОЧЕРЕДИ', value: unwatched, color: '#95a5a6' },
+  ];
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.background }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -139,18 +143,13 @@ export default function ExploreScreen() {
           </View>
         </View>
         <View style={styles.statsGrid}>
-          {[
-            { label: 'ВСЕГО', val: total, color: themeColors.text },
-            { label: 'ГОТОВО', val: watched, color: '#2ecc71' },
-            { label: 'СМОТРЮ', val: watching, color: '#f39c12' },
-            { label: 'В ОЧЕРЕДИ', val: unwatched, color: '#95a5a6' }
-          ].map((item, idx) => (
-            <View key={idx} style={[
+          {stats.map((item) => (
+            <View key={item.label} style={[
               styles.statBox,
               { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#FFF' },
               !isDark && { elevation: 2, shadowOpacity: 0.05, borderColor: '#EEE' }
             ]}>
-              <Text style={[styles.statNum, { color: item.color }]}>{item.val}</Text>
+              <Text style={[styles.statNum, { color: item.color }]}>{item.value}</Text>
               <Text style={[styles.statLabel, { color: isDark ? 'rgba(255,255,255,0.4)' : '#AAA' }]}>{item.label}</Text>
             </View>
           ))}

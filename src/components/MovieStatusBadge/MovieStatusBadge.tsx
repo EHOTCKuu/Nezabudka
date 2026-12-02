@@ -10,18 +10,15 @@ interface MovieStatusBadgeProps {
   isDark: boolean;
   isLocked?: boolean;
 }
+const STATUS_DATA = {
+  watched: { label: 'ГОТОВО', icon: 'checkmark-circle' as const },
+  watching: { label: 'СМОТРЮ', icon: 'play-circle' as const },
+  unwatched: { label: 'В ОЧЕРЕДИ', icon: 'time' as const },
+};
 export const MovieStatusBadge = ({ status, onPress, isDark, isLocked = false }: MovieStatusBadgeProps) => {
   const { statusColors, isVibrationEnabled } = useMovieStore();
-  const activeColor = statusColors[status] ||
-    (status === 'watched' ? '#2ecc71' : status === 'watching' ? '#f39c12' : '#95a5a6');
-  const getStatusData = () => {
-    switch (status) {
-      case 'watched': return { label: 'ГОТОВО', icon: 'checkmark-circle' as const };
-      case 'watching': return { label: 'СМОТРЮ', icon: 'play-circle' as const };
-      default: return { label: 'В ОЧЕРЕДИ', icon: 'time' as const };
-    }
-  };
-  const { label, icon } = getStatusData();
+  const activeColor = statusColors[status] || '#95a5a6';
+  const { label, icon } = STATUS_DATA[status];
   const handlePress = async () => {
     if (isVibrationEnabled) {
       await Haptics.impact(Haptics.ImpactFeedbackStyle.Medium);

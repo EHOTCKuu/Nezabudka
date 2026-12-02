@@ -28,9 +28,9 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
 }) => {
   const [season, setSeason] = useState<string>(String(initialSeason));
   const [episode, setEpisode] = useState<string>(String(initialEpisode));
+  const [wasVisible, setWasVisible] = useState(false);
   const styles = useMemo(() => getModalStyles(isDark), [isDark]);
   const isVibrationEnabled = useMovieStore((state) => state.isVibrationEnabled);
-  const [wasVisible, setWasVisible] = useState(false);
   if (isVisible !== wasVisible) {
     setWasVisible(isVisible);
     if (isVisible) {
@@ -55,6 +55,29 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
     if (isVibrationEnabled) await Haptics.impact(Haptics.ImpactFeedbackStyle.Light);
     onClose();
   };
+  const renderStepper = (
+    label: string,
+    value: string,
+    setValue: React.Dispatch<React.SetStateAction<string>>
+  ) => (
+    <View style={styles.modalInputGroup}>
+      <Text style={styles.modalInputLabel}>{label}</Text>
+      <View style={styles.stepperContainer}>
+        <TouchableOpacity style={styles.stepperBtn} onPress={() => handleDecrement(setValue)}>
+          <Ionicons name="remove" size={20} color={themeColors.text} />
+        </TouchableOpacity>
+        <TextInput
+          style={[styles.stepperInput, { color: themeColors.text }]}
+          keyboardType="numeric"
+          value={value}
+          onChangeText={setValue}
+        />
+        <TouchableOpacity style={styles.stepperBtn} onPress={() => handleIncrement(setValue)}>
+          <Ionicons name="add" size={20} color={themeColors.text} />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
   return (
     <Modal
       visible={isVisible}
@@ -67,40 +90,8 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
           <Text style={[styles.modalTitle, { color: themeColors.text }]}>
             Изменить прогресс
           </Text>
-          <View style={styles.modalInputGroup}>
-            <Text style={styles.modalInputLabel}>Сезон:</Text>
-            <View style={styles.stepperContainer}>
-              <TouchableOpacity style={styles.stepperBtn} onPress={() => handleDecrement(setSeason)}>
-                <Ionicons name="remove" size={20} color={themeColors.text} />
-              </TouchableOpacity>
-              <TextInput
-                style={[styles.stepperInput, { color: themeColors.text }]}
-                keyboardType="numeric"
-                value={season}
-                onChangeText={setSeason}
-              />
-              <TouchableOpacity style={styles.stepperBtn} onPress={() => handleIncrement(setSeason)}>
-                <Ionicons name="add" size={20} color={themeColors.text} />
-              </TouchableOpacity>
-            </View>
-          </View>
-          <View style={styles.modalInputGroup}>
-            <Text style={styles.modalInputLabel}>Серия:</Text>
-            <View style={styles.stepperContainer}>
-              <TouchableOpacity style={styles.stepperBtn} onPress={() => handleDecrement(setEpisode)}>
-                <Ionicons name="remove" size={20} color={themeColors.text} />
-              </TouchableOpacity>
-              <TextInput
-                style={[styles.stepperInput, { color: themeColors.text }]}
-                keyboardType="numeric"
-                value={episode}
-                onChangeText={setEpisode}
-              />
-              <TouchableOpacity style={styles.stepperBtn} onPress={() => handleIncrement(setEpisode)}>
-                <Ionicons name="add" size={20} color={themeColors.text} />
-              </TouchableOpacity>
-            </View>
-          </View>
+          {renderStepper('Сезон:', season, setSeason)}
+          {renderStepper('Серия:', episode, setEpisode)}
           <View style={styles.modalButtons}>
             <TouchableOpacity onPress={handleCancel} style={styles.cancelButton}>
               <Text style={styles.cancelButtonText}>Отмена</Text>

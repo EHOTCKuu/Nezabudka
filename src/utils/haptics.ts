@@ -1,8 +1,8 @@
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
-type ImpactStyle = Haptics.ImpactFeedbackStyle;
-type NotificationType = Haptics.NotificationFeedbackType;
+export type ImpactStyle = Haptics.ImpactFeedbackStyle;
+export type NotificationType = Haptics.NotificationFeedbackType;
 
 const run = async (action: () => Promise<unknown>) => {
   try {
