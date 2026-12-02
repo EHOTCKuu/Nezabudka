@@ -1,40 +1,129 @@
-# Welcome to your Expo app 👋
+# Незабудка 🎬
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Мобильное приложение для ведения личного списка фильмов и сериалов. Делал его как пет-проект, чтобы на практике потренировать Expo, управление состоянием на Zustand и файловый роутинг через expo-router.
 
-## Get started
+Незабудка помогает не забыть, что вы собирались посмотреть: всё, что было в очереди, что уже просмотрено и что смотрится прямо сейчас, — всегда под рукой.
 
-1. Install dependencies
+## Стек
 
-   ```bash
-   npm install
-   ```
+- **Expo** + **React Native** + **TypeScript**
+- **expo-router** (файловый роутинг, модальные экраны через `presentation: 'modal'`)
+- **Zustand** + **AsyncStorage** (хранение списка, настроек и темы с автоматической персистентностью)
+- **expo-image / expo-file-system / expo-sharing** (обложки и выгрузка списка)
+- **expo-haptics** (тактильная отдача на всех основных действиях)
+- **Ionicons** (`@expo/vector-icons`) для иконок
+- **StyleSheet** (`src/styles`) — вынос стилей в отдельные модули
+- **ESLint** (`expo lint`) для проверки кода
 
-2. Start the app
+## Как это работает
 
-   ```bash
-   npx expo start
-   ```
+### Мой список
 
-In the output, you'll find options to open the app in a
+Главный экран — это список карточек фильмов и сериалов. Сверху — поиск по названию и блок фильтров: тип (Все / Фильмы / Сериалы), жанр и страна через выпадающие списки и счётчики по статусам. Блок фильтров сворачивается кнопкой-воронкой.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Карточку можно выделить свайпом: слева — изменение прогресса, по центру — переключение статуса, справа — удаление. Статус листается по кругу: `В планах → Смотрю → Просмотрено → В планах`.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Статусы и их цвета
 
-## Learn more
+У каждой позиции три состояния: **Просмотрено**, **Смотрю**, **В планах**. Цвета статусов настраиваются — в настройках открывается палитра, где каждому статусу можно задать свой цвет. Кнопка сброса возвращает значения по умолчанию.
 
-To learn more about developing your project with Expo, look at the following resources:
+### Сериалы
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Для сериалов есть отдельный прогресс: сезон и серия. Их можно задать вручную через модальное окно или наращивать серию по кнопке прямо в карточке. `Season`/`episode` автоматически проставляются в `1` при добавлении сериала, а на старте приложения стор дочищает записи, у которых этих полей не было (миграция сохранённых данных).
 
-## Join the community
+### Блокировка карточки
 
-Join our community of developers creating universal apps.
+Любую позицию можно «закрепить» — тогда она защищена от случайных изменений: статус, прогресс, ссылку, отзыв и удаление поменять нельзя, пока карточка заблокирована. Полезно для фильмов, которые точно не хочется потерять.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Ссылка и отзыв
+
+К фильму можно привязать ссылку «где смотреть» (`watchUrl`): открыть в браузере или скопировать в буфер обмена. Также можно оставить свой отзыв — личную оценку (звёзды) и текстовые заметки, которые показываются прямо на странице фильма.
+
+### Тема приложения
+
+Три режима: **Светлая**, **Тёмная** и **Системная** (подстраивается под тему устройства). Переключатель живёт в настройках, доступных с любого экрана.
+
+
+## Данные и API
+
+Данные о фильмах и сериалах подтягиваются с API **поиска Кинопоиска** (`https://api.poiskkino.dev/`). Нужен собственный ключ доступа (`X-API-KEY`), который вводится прямо в экране поиска — в шапке кнопкой «Поиск кино».
+
+Особенности поиска:
+
+- минимальная длина запроса — **3 символа**;
+- два режима: **По кнопке** (запрос уходит только по сабмиту) и **Авто** (поиск с debounce на **1000 мс**);
+- результаты кэшируются в памяти (`Map`), поэтому повторный запрос по тому же слову не бьёт по сети;
+- активный запрос отменяется через `AbortController`, если начать новый поиск;
+- при ошибке показывается сообщение («Ошибка API» / «Сетевая ошибка»), а прерывание запроса (`AbortError`) не показывает ошибку.
+
+Из ответа API в модель `Movie` мапятся название, год, постер, описание, рейтинги Кинопоиска и IMDb, страна, жанры и длительность. Тип определяется по полю `type`: всё, что похоже на сериал (`series` / `show` / `anime`), сохраняется как сериал.
+
+## Статистика
+
+Отдельная вкладка со сводкой:
+
+- общий прогресс просмотра в процентах (отношение просмотренного к общему числу);
+- четыре плитки: **Всего / Готово / Смотрю / В очереди**;
+- карточка ранга: от **Новичка** до **Властелина Кино** в зависимости от числа просмотренного;
+- **выгрузка списка в `.txt`** — файл формируется локально и открывается стандартным окном «поделиться»;
+- кнопка **«Очистить базу данных»** с подтверждением (безвозвратно удаляет весь список).
+
+## Управление состоянием
+
+Весь список и настройки живут в одном Zustand-сторе (`src/store.ts`) с middleware `persist` поверх `AsyncStorage` (`@react-native-async-storage/async-storage`). Сохраняются: список фильмов, тема, ключ API, цвета статусов и флаг вибрации. Так состояние переживает перезапуск приложения, и для этого не нужно вручную читать/писать в хранилище.
+
+Тактильная отдача собрана в `src/utils/haptics.ts` — единая обёртка над `expo-haptics`, которая различает Light/Medium/Heavy/Notify и корректно работает на iOS, Android и в вебе.
+
+## Структура
+
+- **app** — экраны (файловый роутинг expo-router)
+  - `(tabs)/index` — мой список
+  - `(tabs)/explore` — статистика
+  - `add-movie` — модальный экран поиска кино
+  - `movie/[id]` — детальная страница фильма/сериала
+- **src/api** — слой работы с API поиска кино (запрос, кэш, маппинг в `Movie`)
+- **src/components** — UI-элементы (SearchBar, MovieCard, MovieStatusBadge, ProgressModal, ThemeModal, StatusColorModal, ReviewModal, WatchUrlModal, DeleteModal и др.)
+- **src/store.ts** — глобальный стор (Zustand + persist)
+- **src/styles** — стили экранов и переменные цветов (`Colors.light` / `Colors.dark`)
+- **src/utils** — вспомогательные функции (haptics, статусы, выгрузка списка)
+- **assets/images** — иконка и splash-изображение
+
+## Запуск
+
+```bash
+git clone https://github.com/EHOTCKuu/Nezabudka.git
+cd Nezabudka
+npm install
+npm start
+```
+
+Дальше в консоли Expo можно открыть приложение на:
+
+- **веб** — `npm run web`;
+- **Android** — `npm run android`;
+- **iOS** — `npm run ios`;
+- или в **Expo Go**, отсканировав QR-код.
+
+Линтер: `npm run lint`.
+
+Для поиска фильмов понадобится собственный ключ доступа к API Кинопоиска — его можно ввести прямо в приложении на экране «Поиск кино».
+
+## Скриншоты
+
+**Тёмная тема**
+![Тёмная тема](./docs/dark-theme.webp)
+
+**Светлая тема**
+![Светлая тема](./docs/light-theme.webp)
+
+**Карточка фильма**
+![Карточка фильма](./docs/movie-card.webp)
+
+**Добавление фильма или сериала**
+![Добавление фильма или сериала](./docs/add-movie.webp)
+
+**Настройки**
+![Настройки](./docs/settings.webp)
+
+**Статистика**
+![Статистика](./docs/statistics.webp)
