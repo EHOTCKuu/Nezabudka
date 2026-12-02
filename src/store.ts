@@ -26,18 +26,14 @@ export interface Movie {
 }
 interface MovieState {
   movies: Movie[];
-  apiLimits: {
-    remaining: number;
-    lastResetDate: string;
-  };
+  apiKey: string;
   theme: ThemeMode;
   addMovie: (movie: Movie) => void;
   removeMovie: (id: string) => void;
   updateStatus: (id: string, status: MovieStatus) => void;
   updateProgress: (id: string, s: number, e: number) => void;
   incrementEpisode: (id: string) => void;
-  consumeToken: () => void;
-  resetTokens: () => void;
+  setApiKey: (apiKey: string) => void;
   setTheme: (theme: ThemeMode) => void;
   updateWatchUrl: (id: string, url: string) => void;
   updateUserReview: (movieId: string, rating: number, notes: string) => void;
@@ -64,10 +60,7 @@ export const useMovieStore = create<MovieState>()(
   persist(
     (set) => ({
       movies: [],
-      apiLimits: {
-        remaining: 200,
-        lastResetDate: new Date().toISOString(),
-      },
+      apiKey: '',
       theme: 'system',
       setTheme: (theme) => set({ theme }),
       addMovie: (movie) => set((state) => ({
@@ -87,12 +80,7 @@ export const useMovieStore = create<MovieState>()(
           m.id === id && !isMovieLocked(m) ? { ...m, episode: (m.episode || 0) + 1 } : m
         ))
       })),
-      consumeToken: () => set((state) => ({
-        apiLimits: { ...state.apiLimits, remaining: Math.max(0, state.apiLimits.remaining - 1) }
-      })),
-      resetTokens: () => set({
-        apiLimits: { remaining: 200, lastResetDate: new Date().toISOString() }
-      }),
+      setApiKey: (apiKey) => set({ apiKey }),
       updateWatchUrl: (id, url) => set((state) => ({
         movies: updateUnlockedMovie(state.movies, id, { watchUrl: url })
       })),

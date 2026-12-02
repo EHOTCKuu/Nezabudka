@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View, FlatList, Text, TouchableOpacity,
-  Image, ActivityIndicator, Keyboard, StyleSheet, useColorScheme
+  Image, ActivityIndicator, Keyboard, StyleSheet, useColorScheme, TextInput
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,7 +16,6 @@ import { DropdownSelector } from '../src/components/DropdownSelector/DropdownSel
 import { SearchBar } from '../src/components/SearchBar/SearchBar';
 import { AddMovieButton } from '../src/components/AddMovieButton/AddMovieButton';
 import { useHaptics } from '../src/components/VibrationToggle/useHaptics';
-const API_KEY = '31G33ZE-HJ74C2S-GCB9SME-QMZCXZ0';
 const BASE_URL = 'https://api.poiskkino.dev/';
 const searchCache = new Map<string, any[]>();
 const isSeriesType = (type?: string) => {
@@ -46,7 +45,7 @@ const buildMovieData = (item: any, type: 'all' | 'movie' | 'series'): Movie => {
 export default function AddMovieScreen() {
   const router = useRouter();
   const systemColorScheme = useColorScheme();
-  const { movies, addMovie, apiLimits, consumeToken, theme, setTheme } = useMovieStore();
+  const { movies, addMovie, apiKey, setApiKey, theme, setTheme } = useMovieStore();
   const isVibrationEnabled = useMovieStore((state) => state.isVibrationEnabled);
   const { triggerLight } = useHaptics(isVibrationEnabled);
   const handleBack = async () => {
@@ -76,19 +75,7 @@ export default function AddMovieScreen() {
   const [selectedGenre, setSelectedGenre] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
   const abortController = useRef<AbortController | null>(null);
-  const checkAndGetTokens = useCallback(() => {
-    const now = new Date();
-    const mskDateStr = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit',
-    }).format(now);
-    const { apiLimits: limits, resetTokens: reset } = useMovieStore.getState();
-    if (mskDateStr !== limits.lastResetDate.split('T')[0]) {
-      reset();
-      return 200;
-    }
-    return limits.remaining;
-  }, []);
-  const performSearch = useCallback(async (text: string) => {
+  const performSearch = async (text: string) => {
     const queryKey = text.trim().toLowerCase();
     if (queryKey.length < 3) return;
     if (searchCache.has(queryKey)) {
@@ -98,9 +85,9 @@ export default function AddMovieScreen() {
       Keyboard.dismiss();
       return;
     }
-    const remaining = checkAndGetTokens();
-    if (remaining <= 0) {
-      setError('Лимит запросов исчерпан');
+    const trimmedApiKey = apiKey.trim();
+    if (!trimmedApiKey) {
+      setError('Введите код доступа к API Кинопоиска');
       return;
     }
     if (abortController.current) abortController.current.abort();
@@ -114,30 +101,30 @@ export default function AddMovieScreen() {
       const response = await fetch(url, {
         method: 'GET',
         signal: abortController.current.signal,
-        headers: { 'Accept': 'application/json', 'X-API-KEY': API_KEY },
+        headers: { 'Accept': 'application/json', 'X-API-KEY': trimmedApiKey },
       });
       if (!response.ok) throw new Error('Ошибка API');
       const data = await response.json();
       const docs = data.docs || [];
       searchCache.set(queryKey, docs);
       setRawResults(docs);
-      consumeToken();
     } catch (e: any) {
       if (e.name !== 'AbortError') setError('Сетевая ошибка');
     } finally {
       setLoading(false);
     }
-  }, [checkAndGetTokens, consumeToken]);
+  };
+  const performSearchRef = useRef(performSearch);
+  useEffect(() => {
+    performSearchRef.current = performSearch;
+  });
   useEffect(() => {
     if (query.trim().length < 3) return;
     if (searchMode === 'auto') {
-      const timer = setTimeout(() => performSearch(query), 1000);
+      const timer = setTimeout(() => performSearchRef.current(query), 1000);
       return () => clearTimeout(timer);
     }
-  }, [query, searchMode, performSearch]);
-  useEffect(() => {
-    checkAndGetTokens();
-  }, [checkAndGetTokens]);
+  }, [query, searchMode]);
   const handleQueryChange = (text: string) => {
     setQuery(text);
     if (text.trim().length < 3) {
@@ -238,23 +225,30 @@ export default function AddMovieScreen() {
                   isDark={isDark}
                 />
               </View>
-            <View style={s.limitContainer}>
-              <Text style={[s.limitText, { color: isDark ? '#444' : '#8E8E93' }]}>
-                Лимит запросов на поиск в бесплатной версии: <Text style={{fontWeight: 'bold', color: themeColors.accent}}>{apiLimits.remaining}</Text> <Text style={{color: isDark ? '#FFF' : '#000'}}>/ 200</Text>
+            <View style={s.apiKeyContainer}>
+              <Text style={[s.apiKeyLabel, { color: isDark ? '#8E8E93' : '#8E8E93' }]}>
+                Код доступа к API Кинопоиска
               </Text>
-              <View style={[s.limitBarBg, { backgroundColor: isDark ? '#1c1c1e' : '#E5E5EA' }]}>
-                <View style={[
-                  s.limitBarFill,
+              <TextInput
+                style={[
+                  s.apiKeyInput,
                   {
-                    width: `${(apiLimits.remaining / 200) * 100}%`,
-                    backgroundColor: themeColors.accent,
-                    shadowColor: themeColors.accent,
-                    shadowOffset: { width: 0, height: 0 },
-                    shadowOpacity: isDark ? 0.4 : 0,
-                    shadowRadius: 4,
+                    backgroundColor: isDark ? '#1c1c1e' : '#FFFFFF',
+                    borderColor: isDark ? '#333' : '#E5E5EA',
+                    color: isDark ? '#FFF' : '#000',
                   }
-                ]} />
-              </View>
+                ]}
+                value={apiKey}
+                onChangeText={setApiKey}
+                placeholder="Вставьте ваш X-API-KEY"
+                placeholderTextColor={isDark ? '#666' : '#999'}
+                autoCapitalize="none"
+                autoCorrect={false}
+                secureTextEntry
+              />
+              <Text style={[s.apiKeyHint, { color: isDark ? '#444' : '#8E8E93' }]}>
+                Получите бесплатный ключ на https://api.poiskkino.dev/documentation
+              </Text>
             </View>
           </View>
         </View>
