@@ -7,9 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Platform,
-  TextInput,
   Alert,
-  Modal,
   useColorScheme
 } from 'react-native';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
@@ -26,12 +24,12 @@ import { ThemeModal } from '../../src/components/ThemeModal/ThemeModal';
 import { ReviewModal } from '../../src/components/ReviewModal/ReviewModal';
 import { SuccessModal } from '../../src/components/SuccessModal/SuccessModal';
 import { DeleteModal } from '../../src/components/DeleteModal/DeleteModal';
+import { DetailHeader } from '../../src/components/DetailHeader/DetailHeader';
+import { MovieStatsRow } from '../../src/components/MovieStatsRow/MovieStatsRow';
+import { MovieReviewCard } from '../../src/components/MovieReviewCard/MovieReviewCard';
+import { WatchUrlModal } from '../../src/components/WatchUrlModal/WatchUrlModal';
 import { useHaptics } from '../../src/components/VibrationToggle/useHaptics';
-const getNextStatus = (current: MovieStatus): MovieStatus => {
-  if (current === 'unwatched') return 'watching';
-  if (current === 'watching') return 'watched';
-  return 'unwatched';
-};
+import { getNextStatus } from '../../src/utils/movieStatus';
 export default function MovieDetailsScreen() {
   const { id, previewData } = useLocalSearchParams();
   const router = useRouter();
@@ -173,22 +171,13 @@ export default function MovieDetailsScreen() {
         { backgroundColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.5)' }
       ]} />
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-        <View style={s.header}>
-          <TouchableOpacity
-            onPress={handleBack}
-            style={[s.backBtn, !isDark && { backgroundColor: 'rgba(0,0,0,0.1)' }]}
-          >
-            <Ionicons name="arrow-back" size={24} color={isDark ? "#FFF" : "#000"} />
-          </TouchableOpacity>
-          <View style={{ width: 10 }} />
-          <Text style={[s.headerTitle, { color: themeColors.text }]} numberOfLines={1}>
-            {movie.title}
-          </Text>
-          <View style={{ width: 40 }} />
-          <TouchableOpacity onPress={handleOpenSettings} style={{ padding: 5 }}>
-            <Ionicons name="settings-outline" size={24} color={themeColors.text} />
-          </TouchableOpacity>
-        </View>
+        <DetailHeader
+          title={movie.title}
+          isDark={isDark}
+          textColor={themeColors.text}
+          onBack={handleBack}
+          onOpenSettings={handleOpenSettings}
+        />
         <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
           <View style={s.posterShadow}>
             <Image source={{ uri: movie.poster }} style={s.bigPoster} />
@@ -227,63 +216,16 @@ export default function MovieDetailsScreen() {
                   </Text>
                 </TouchableOpacity>
                 {hasReview && (
-                  <View style={{
-                    marginTop: 12,
-                    padding: 16,
-                    borderRadius: 16,
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#FFF',
-                    borderWidth: 1,
-                    borderColor: isDark ? '#2c2c2e' : '#e5e5ea',
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 2 },
-                    shadowOpacity: isDark ? 0 : 0.05,
-                    shadowRadius: 5,
-                    elevation: 2,
-                  }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                      <Ionicons name="book-outline" size={24} color={isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)'} />
-                      {(movie.userRating ?? 0) > 0 && (
-                        <View style={{ flexDirection: 'row', gap: 2 }}>
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <Ionicons
-                              key={star}
-                              name="star"
-                              size={16}
-                              color={star <= (movie.userRating ?? 0) ? '#f1c40f' : (isDark ? '#333' : '#e5e5ea')}
-                            />
-                          ))}
-                        </View>
-                      )}
-                    </View>
-                    {movie.userNotes ? (
-                      <Text style={{ color: themeColors.text, fontSize: 14, lineHeight: 22, fontStyle: 'italic' }}>
-                        «{movie.userNotes}»
-                      </Text>
-                    ) : (
-                      <Text style={{ color: isDark ? 'rgba(255,255,255,0.4)' : '#999', fontSize: 14, fontStyle: 'italic' }}>
-                        Оценка поставлена, но текст заметки не добавлен.
-                      </Text>
-                    )}
-                  </View>
+                  <MovieReviewCard
+                    userRating={movie.userRating}
+                    userNotes={movie.userNotes}
+                    isDark={isDark}
+                    textColor={themeColors.text}
+                  />
                 )}
               </View>
             )}
-            <View style={s.rowStats}>
-              <View style={s.statItem}>
-                <Text style={[s.statLabel, { color: isDark ? 'rgba(255,255,255,0.5)' : '#999' }]}>КП</Text>
-                <Text style={[s.statValue, { color: themeColors.text }]}>{movie.ratingKP?.toFixed(1) || '—'}</Text>
-              </View>
-              <View style={s.statItem}>
-                <Text style={[s.statLabel, { color: isDark ? 'rgba(255,255,255,0.5)' : '#999' }]}>IMDb</Text>
-                <Text style={[s.statValue, { color: themeColors.text }]}>{movie.ratingIMDb?.toFixed(1) || '—'}</Text>
-              </View>
-              {movie.type === 'movie' && movie.duration && (
-                <View style={s.statItem}>
-                  <Text style={[s.statLabel, { color: isDark ? 'rgba(255,255,255,0.5)' : '#999' }]}>ВРЕМЯ</Text>
-                  <Text style={[s.statValue, { color: themeColors.text }]}>{movie.duration}м</Text>
-                </View>
-              )}
-            </View>
+            <MovieStatsRow movie={movie} isDark={isDark} textColor={themeColors.text} />
               <MovieStatusBadge
                 status={previewStatus}
                 onPress={handleStatusChange}
@@ -401,74 +343,18 @@ export default function MovieDetailsScreen() {
             isDark={isDark}
           />
         )}
-        <Modal
-          visible={urlModalVisible}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setUrlModalVisible(false)}
-        >
-          <View style={s.modalOverlay}>
-            <View style={[s.modalContent, { backgroundColor: isDark ? '#1c1c1e' : '#fff' }]}>
-              <Text style={[s.modalTitle, { color: themeColors.text, textAlign: 'center' }]}>
-                Ссылка на просмотр
-              </Text>
-              <TextInput
-                style={[
-                  s.modalInputFull,
-                  {
-                    backgroundColor: isDark ? '#2c2c2e' : '#f2f2f7',
-                    color: themeColors.text,
-                    textAlign: 'center',
-                    fontSize: 15,
-                    height: 50,
-                    marginBottom: 20,
-                    width: '100%',
-                    paddingHorizontal: 15,
-                  }
-                ]}
-                value={tempUrl}
-                onChangeText={setTempUrl}
-                placeholder="https://example.com"
-                placeholderTextColor="#666"
-                autoCapitalize="none"
-                autoCorrect={false}
-                keyboardType="url"
-              />
-              {(movie?.watchUrl || tempUrl) ? (
-                <View style={s.linkActionRow}>
-                  <TouchableOpacity
-                    style={[s.linkActionBtn, { backgroundColor: '#5856D6' }]}
-                    onPress={handleOpenLink}
-                  >
-                    <Ionicons name="earth" size={18} color="#fff" />
-                    <Text style={s.linkActionText}>Перейти</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[s.linkActionBtn, { backgroundColor: '#34c759' }]}
-                    onPress={handleCopy}
-                  >
-                    <Ionicons name="copy" size={18} color="#fff" />
-                    <Text style={s.linkActionText}>Копировать</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : null}
-              <View style={[s.modalButtons, { marginTop: 20, justifyContent: 'center' }]}>
-                <TouchableOpacity
-                  onPress={handleCloseUrlModal}
-                  style={[s.modalBtn, { flex: 1 }]}
-                >
-                  <Text style={{ color: '#fff', textAlign: 'center' }}>Отмена</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={handleSaveUrl}
-                  style={[s.modalBtn, { backgroundColor: '#007AFF', flex: 1 }]}
-                >
-                  <Text style={{ color: '#fff', fontWeight: 'bold', textAlign: 'center' }}>Сохранить</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </Modal>
+        <WatchUrlModal
+          isVisible={urlModalVisible}
+          isDark={isDark}
+          textColor={themeColors.text}
+          tempUrl={tempUrl}
+          hasUrl={Boolean(movie?.watchUrl || tempUrl)}
+          onChangeUrl={setTempUrl}
+          onOpenLink={handleOpenLink}
+          onCopy={handleCopy}
+          onClose={handleCloseUrlModal}
+          onSave={handleSaveUrl}
+        />
         <SuccessModal
           visible={showSuccess}
           onClose={() => setShowSuccess(false)}

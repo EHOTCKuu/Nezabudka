@@ -1,48 +1,25 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View, FlatList, Text, TouchableOpacity,
-  Image, ActivityIndicator, Keyboard, StyleSheet, useColorScheme, TextInput
+  ActivityIndicator, Keyboard, useColorScheme
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useMovieStore, Movie } from '../src/store';
+import { useMovieStore } from '../src/store';
 import { s } from '../src/styles/add-movie.styles';
-import { styles as mainStyles } from '../src/styles/styles';
 import { Colors } from '../src/styles/colors';
 import { ThemeModal } from '../src/components/ThemeModal/ThemeModal';
 import { SegmentedFilter } from '../src/components/SegmentedFilter/SegmentedFilter';
 import { DropdownSelector } from '../src/components/DropdownSelector/DropdownSelector';
 import { SearchBar } from '../src/components/SearchBar/SearchBar';
-import { AddMovieButton } from '../src/components/AddMovieButton/AddMovieButton';
+import { SearchResultItem } from '../src/components/SearchResultItem/SearchResultItem';
+import { ApiKeyInput } from '../src/components/ApiKeyInput/ApiKeyInput';
 import { useHaptics } from '../src/components/VibrationToggle/useHaptics';
-const BASE_URL = 'https://api.poiskkino.dev/';
-const searchCache = new Map<string, any[]>();
-const MIN_QUERY_LENGTH = 3;
-const isSeriesType = (type?: string) => {
-  const value = (type || '').toLowerCase();
-  return value.includes('series') || value.includes('show') || value === 'anime';
-};
-const buildMovieData = (item: any, type: 'all' | 'movie' | 'series'): Movie => {
-  const isSeries = type === 'series' || isSeriesType(item.type);
-  return {
-    id: item.id.toString(),
-    title: item.name || item.alternativeName,
-    year: item.year,
-    type: isSeries ? 'series' : 'movie',
-    status: 'unwatched',
-    poster: item.poster?.previewUrl,
-    createdAt: Date.now(),
-    description: item.description,
-    ratingKP: item.rating?.kp,
-    ratingIMDb: item.rating?.imdb,
-    country: item.countries?.[0]?.name || '—',
-    genres: item.genres?.map((genre: any) => genre.name),
-    duration: item.movieLength || item.seriesLength,
-    season: isSeries ? 1 : undefined,
-    episode: isSeries ? 1 : undefined,
-  };
-};
+import {
+  BASE_URL, searchCache, MIN_QUERY_LENGTH, isSeriesType, buildMovieData
+} from '../src/api/movieSearch';
+
 export default function AddMovieScreen() {
   const router = useRouter();
   const systemColorScheme = useColorScheme();
@@ -75,6 +52,9 @@ export default function AddMovieScreen() {
     await triggerLight();
     const movieData = buildMovieData(item, type);
     router.push({ pathname: "/movie/[id]", params: { id: movieData.id, previewData: JSON.stringify(movieData) } } as any);
+  };
+  const handleAddResult = (item: any) => {
+    addMovie(buildMovieData(item, type));
   };
   const performSearch = async (text: string) => {
     const queryKey = text.trim().toLowerCase();
@@ -215,31 +195,7 @@ export default function AddMovieScreen() {
                 isDark={isDark}
               />
             </View>
-            <View style={s.apiKeyContainer}>
-              <Text style={[s.apiKeyLabel, { color: '#8E8E93' }]}>
-                Код доступа к API Кинопоиска
-              </Text>
-              <TextInput
-                style={[
-                  s.apiKeyInput,
-                  {
-                    backgroundColor: isDark ? '#1c1c1e' : '#FFFFFF',
-                    borderColor: isDark ? '#333' : '#E5E5EA',
-                    color: isDark ? '#FFF' : '#000',
-                  }
-                ]}
-                value={apiKey}
-                onChangeText={setApiKey}
-                placeholder="Вставьте ваш X-API-KEY"
-                placeholderTextColor={isDark ? '#666' : '#999'}
-                autoCapitalize="none"
-                autoCorrect={false}
-                secureTextEntry
-              />
-              <Text style={[s.apiKeyHint, { color: isDark ? '#444' : '#8E8E93' }]}>
-                Получите бесплатный ключ на https://api.poiskkino.dev/documentation
-              </Text>
-            </View>
+            <ApiKeyInput value={apiKey} onChangeText={setApiKey} isDark={isDark} />
           </View>
         </View>
         {loading && <ActivityIndicator style={{marginTop: 20}} color="#007AFF" />}
@@ -248,44 +204,16 @@ export default function AddMovieScreen() {
           data={displayResults}
           keyExtractor={(item) => item.id.toString()}
           contentContainerStyle={{ paddingBottom: 40 }}
-          renderItem={({ item }) => {
-            const isExist = movies.some(m => m.id === item.id.toString());
-            const movieTitle = item.name || item.alternativeName;
-            return (
-              <TouchableOpacity
-                style={[mainStyles.movieItem, { backgroundColor: isDark ? '#1a1a1a' : '#fff' }]}
-                onPress={() => handleResultPress(item)}
-              >
-                {item.poster?.previewUrl ? (
-                  <Image source={{ uri: item.poster.previewUrl }} style={StyleSheet.absoluteFill} blurRadius={15} />
-                ) : (
-                  <View style={isSeriesType(item.type) ? mainStyles.gradientSeries : mainStyles.gradientMovie} />
-                )}
-                <View style={[mainStyles.cardContent, { backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.7)' }]}>
-                  <Image source={{ uri: item.poster?.previewUrl || 'https://placeholder.com' }} style={mainStyles.miniPoster} />
-                  <View style={mainStyles.movieInfo}>
-                    <Text style={[mainStyles.movieTitle, { color: themeColors.text }]} numberOfLines={2}>{movieTitle}</Text>
-                    <Text style={[mainStyles.movieYearText, { color: isDark ? '#aaa' : '#666' }]}>{item.year} год</Text>
-                    <Text style={{
-                      color: isDark ? '#f1c40f' : '#d69e00',
-                      fontWeight: 'bold',
-                      marginTop: 4
-                    }}>
-                      ★ {item.rating?.kp?.toFixed(1) || '0.0'}
-                    </Text>
-                  </View>
-                  <View style={{ width: 10 }} />
-                  <AddMovieButton
-                    isExist={isExist}
-                    isDark={isDark}
-                    accentColor={themeColors.accent}
-                    movieTitle={movieTitle}
-                    onPress={() => addMovie(buildMovieData(item, type))}
-                  />
-                </View>
-              </TouchableOpacity>
-            );
-          }}
+          renderItem={({ item }) => (
+            <SearchResultItem
+              item={item}
+              isDark={isDark}
+              themeColors={themeColors}
+              isExist={movies.some(m => m.id === item.id.toString())}
+              onPress={handleResultPress}
+              onAdd={handleAddResult}
+            />
+          )}
           ListEmptyComponent={() => {
             if (loading || !hasSearched) return null;
             return <Text style={s.errorText}>Ничего не нашли</Text>;

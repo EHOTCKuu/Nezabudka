@@ -5,16 +5,6 @@ export const s = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, height: 40 },
   headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#FFF' },
   inputWrapper: { paddingHorizontal: 16 },
-  apiKeyContainer: { marginTop: 4 },
-  apiKeyLabel: { fontSize: 11, marginBottom: 6, fontWeight: '600' },
-  apiKeyInput: {
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    fontSize: 14,
-  },
-  apiKeyHint: { fontSize: 10, marginTop: 6 },
   errorText: {
     color: '#FF3B30',
     textAlign: 'center',

@@ -9,14 +9,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import * as FileSystem from 'expo-file-system/legacy';
-import * as Sharing from 'expo-sharing';
 import { useMovieStore } from '../../src/store';
 import { styles } from '../../src/styles/explore.styles';
 import { Colors } from '../../src/styles/colors';
 import { ThemeModal } from '../../src/components/ThemeModal/ThemeModal';
 import { ErrorModal } from '../../src/components/ErrorModal/ErrorModal';
+import { StatsCard } from '../../src/components/StatsCard/StatsCard';
+import { RankCard } from '../../src/components/RankCard/RankCard';
 import * as Haptics from '../../src/utils/haptics';
+import { exportListToTxt } from '../../src/utils/exportList';
 export default function ExploreScreen() {
   const systemColorScheme = useColorScheme();
   const { movies, removeMovie, theme, setTheme, isVibrationEnabled } = useMovieStore();
@@ -40,29 +41,6 @@ export default function ExploreScreen() {
     return { name: 'Новичок', icon: '👶' };
   };
   const rank = getRankData(watched);
-  const buildListFile = () => {
-    const header =
-      `--- МОЙ КИНОСПИСОК (Выгрузка от ${new Date().toLocaleDateString()}) ---\n` +
-      `Всего позиций: ${movies.length}\n` +
-      `------------------------------------------\n\n`;
-    const divider = `\n------------------------------------------\n\n`;
-    const entries = movies.map((m, i) => {
-      const statusText = m.status === 'watched' ? 'ПРОСМОТРЕНО [✓]' :
-                         m.status === 'watching' ? 'СМОТРЮ [> ]' : 'В ОЧЕРЕДИ [  ]';
-      const progressLine = m.type === 'series' ? `   Прогресс: Сезон ${m.season}, Серия ${m.episode}\n` : '';
-      const linkLine = m.watchUrl?.trim()
-        ? `   Где смотреть: ${m.watchUrl}\n`
-        : `   Ссылка: не указана\n`;
-      return (
-        `${i + 1}. ${m.title.toUpperCase()} (${m.year})\n` +
-        `   Статус: ${statusText}\n` +
-        progressLine +
-        linkLine +
-        divider
-      );
-    });
-    return header + entries.join('');
-  };
   const exportToTxt = async () => {
     if (movies.length === 0) {
       await notifyError();
@@ -70,20 +48,8 @@ export default function ExploreScreen() {
       return;
     }
     await haptic(Haptics.ImpactFeedbackStyle.Light);
-    const fileContent = buildListFile();
     try {
-      const baseDir = (FileSystem as any).cacheDirectory || (FileSystem as any).documentDirectory;
-      const filePath = `${baseDir}my_movie_collection.txt`;
-      await FileSystem.writeAsStringAsync(filePath, fileContent, { encoding: 'utf8' });
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(filePath, {
-          mimeType: 'text/plain',
-          dialogTitle: 'Мой список кино',
-          UTI: 'public.plain-text'
-        });
-      } else {
-        Alert.alert("Ошибка", "Обмен файлами недоступен");
-      }
+      await exportListToTxt(movies);
     } catch (error) {
       console.error(error);
       Alert.alert("Ошибка", "Не удалось сформировать файл");
@@ -121,27 +87,12 @@ export default function ExploreScreen() {
             <Ionicons name="settings-outline" size={24} color={themeColors.text} />
           </TouchableOpacity>
         </View>
-        <View style={[
-          styles.mainCard,
-          { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#FFF' },
-          !isDark && { elevation: 3, shadowOpacity: 0.1, borderColor: '#EEE' }
-        ]}>
-          <Text style={[styles.cardLabel, { color: isDark ? 'rgba(255,255,255,0.5)' : '#999' }]}>ЗАВЕРШЕНО</Text>
-          <Text style={[styles.progressValue, { color: themeColors.text }]}>{progress}%</Text>
-          <View style={[styles.progressBarBg, { backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#EEE' }]}>
-            <View style={[
-              styles.progressBarFill,
-              {
-                width: `${progress}%`,
-                backgroundColor: themeColors.accent,
-                shadowColor: themeColors.accent,
-                shadowOffset: { width: 0, height: 0 },
-                shadowOpacity: isDark ? 0.5 : 0,
-                shadowRadius: 5,
-              }
-            ]} />
-          </View>
-        </View>
+        <StatsCard
+          progress={progress}
+          isDark={isDark}
+          textColor={themeColors.text}
+          accentColor={themeColors.accent}
+        />
         <View style={styles.statsGrid}>
           {stats.map((item) => (
             <View key={item.label} style={[
@@ -154,20 +105,7 @@ export default function ExploreScreen() {
             </View>
           ))}
         </View>
-        <View style={[
-          styles.rankCard,
-          {
-            backgroundColor: isDark ? 'rgba(10, 255, 116, 0.1)' : 'rgba(0, 122, 255, 0.05)',
-            borderWidth: 1,
-            borderColor: isDark ? 'rgba(10, 255, 116, 0.2)' : 'rgba(0, 122, 255, 0.1)',
-          }
-        ]}>
-          <Text style={styles.rankIcon}>{rank.icon}</Text>
-          <View>
-            <Text style={[styles.rankTitle, { color: isDark ? 'rgba(255, 255, 255, 0.5)' : '#666' }]}>ВАШ РАНГ:</Text>
-            <Text style={[styles.rankName, { color: themeColors.accent }]}>{rank.name}</Text>
-          </View>
-        </View>
+        <RankCard rank={rank} isDark={isDark} accentColor={themeColors.accent} />
         <TouchableOpacity
           style={[
             styles.exportBtn,
