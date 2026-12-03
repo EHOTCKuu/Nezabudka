@@ -114,20 +114,34 @@ npm start
 
 ## Скриншоты
 
-**Тёмная тема**
-![Тёмная тема](./docs/dark-theme.webp)
+<table>
+  <tr>
+    <td align="center">
+      <b>Тёмная тема</b><br><br>
+      <img src="./docs/dark-theme.webp" width="250" alt="Тёмная тема" />
+    </td>
+    <td align="center">
+      <b>Светлая тема</b><br><br>
+      <img src="./docs/light-theme.webp" width="250" alt="Светлая тема" />
+    </td>
+    <td align="center">
+      <b>Карточка фильма</b><br><br>
+      <img src="./docs/movie-card.webp" width="250" alt="Карточка фильма" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <b>Добавление фильма или сериала</b><br><br>
+      <img src="./docs/add-movie.webp" width="250" alt="Добавление фильма или сериала" />
+    </td>
+    <td align="center">
+      <b>Настройки</b><br><br>
+      <img src="./docs/settings.webp" width="250" alt="Настройки" />
+    </td>
+    <td align="center">
+      <b>Статистика</b><br><br>
+      <img src="./docs/statistics.webp" width="250" alt="Статистика" />
+    </td>
+  </tr>
+</table>
 
-**Светлая тема**
-![Светлая тема](./docs/light-theme.webp)
-
-**Карточка фильма**
-![Карточка фильма](./docs/movie-card.webp)
-
-**Добавление фильма или сериала**
-![Добавление фильма или сериала](./docs/add-movie.webp)
-
-**Настройки**
-![Настройки](./docs/settings.webp)
-
-**Статистика**
-![Статистика](./docs/statistics.webp)
