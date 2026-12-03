@@ -5,6 +5,7 @@ import * as Haptics from '../../utils/haptics';
 const ACTION_WIDTH = 90;
 const HOLD_TO_SWIPE_MS = 1000;
 const SCROLL_CANCEL_DISTANCE = 12;
+const TAP_MAX_DURATION_MS = 350;
 
 export interface HoldSwipeableHandle {
   close: () => void;
@@ -35,6 +36,7 @@ export const HoldSwipeable = React.forwardRef<HoldSwipeableHandle, HoldSwipeable
     const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const movedTooFar = useRef(false);
     const startPoint = useRef<{ x: number; y: number } | null>(null);
+    const startTime = useRef(0);
     const gestureDx = useRef<number | null>(null);
     const disableLeftRef = useRef(disableLeftActions);
     const disableRightRef = useRef(disableRightActions);
@@ -112,14 +114,26 @@ export const HoldSwipeable = React.forwardRef<HoldSwipeableHandle, HoldSwipeable
     const handleTouchStart = useCallback((evt: any) => {
       const { pageX, pageY } = evt.nativeEvent;
       startPoint.current = { x: pageX, y: pageY };
+      startTime.current = Date.now();
       gestureDx.current = null;
       startHold();
     }, [startHold]);
+    const handleTouchCancel = useCallback(() => {
+      clearHoldTimer();
+      movedTooFar.current = true;
+      gestureDx.current = null;
+      isActivated.current = false;
+      setHolding(false);
+      if (isOpenRef.current) {
+        closeRow();
+      }
+    }, [clearHoldTimer, closeRow, setHolding]);
 
     const handleTouchEnd = useCallback(() => {
       clearHoldTimer();
       const wasActivated = isActivated.current || gestureDx.current !== null;
       const dx = gestureDx.current ?? 0;
+      const heldLongEnough = Date.now() - startTime.current > TAP_MAX_DURATION_MS;
       gestureDx.current = null;
       isActivated.current = false;
       setHolding(false);
@@ -151,7 +165,7 @@ export const HoldSwipeable = React.forwardRef<HoldSwipeableHandle, HoldSwipeable
         closeRow();
         return;
       }
-      if (!movedTooFar.current) {
+      if (!movedTooFar.current && !heldLongEnough) {
         onPress?.();
       }
     }, [clearHoldTimer, closeRow, onPress, setHolding, translateX]);
@@ -232,8 +246,9 @@ export const HoldSwipeable = React.forwardRef<HoldSwipeableHandle, HoldSwipeable
           style={{ transform: [{ translateX }] }}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
+          onTouchMoveCapture={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
+          onTouchCancel={handleTouchCancel}
           {...panResponder.panHandlers}
         >
           {children}
