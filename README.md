@@ -1,4 +1,4 @@
-> **📲 Скачать приложение (Android):** [nezabudka-v1.0.0.apk](https://github.com) *(или открыть [страницу релизов](https://github.com))*
+> **📲 Скачать приложение (Android):** [nezabudka-v1.0.0.apk](https://github.com/EHOTCKuu/Nezabudka/releases/download/v1.0.0/nezabudka-v1.0.0.apk) *(или открыть [страницу релизов](https://github.com/EHOTCKuu/Nezabudka/releases/))*
 > **Примечание:** сборка протестирована на Android. Запуск на iOS поддерживается на уровне Expo, но на реальном устройстве не проверялся.
 
 
